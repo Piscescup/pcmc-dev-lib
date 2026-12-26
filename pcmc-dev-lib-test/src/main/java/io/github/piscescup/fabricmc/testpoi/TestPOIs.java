@@ -1,6 +1,6 @@
 package io.github.piscescup.fabricmc.testpoi;
 
-import io.github.piscescup.fabricmc.impl.registers.poi.POIRegisterFactory;
+import io.github.piscescup.fabricmc.api.poi.POIRegisterFactory;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.world.entity.ai.village.poi.PoiType;
 import net.minecraft.world.level.block.Blocks;

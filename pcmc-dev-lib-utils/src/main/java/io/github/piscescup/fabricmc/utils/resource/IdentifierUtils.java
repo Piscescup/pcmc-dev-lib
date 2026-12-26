@@ -1,6 +1,6 @@
 package io.github.piscescup.fabricmc.utils.resource;
 
-import io.github.piscescup.util.validation.NullCheck;
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
 import net.minecraft.resources.Identifier;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -78,8 +78,8 @@ public final class IdentifierUtils {
     public static Identifier resolveParentPath(
         @NotNull Identifier identifier, @NotNull String parent
     ) {
-        NullCheck.requireNonNull(identifier, "identifier");
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(identifier, "identifier");
+        NullValidation.requireNonNull(parent, "parent");
 
         return identifier.withPrefix(parent + IDENTIFIER_PATH_SEPARATOR);
     }
@@ -120,8 +120,8 @@ public final class IdentifierUtils {
     public static Identifier resolveParentPath(
         @NotNull Identifier identifier, @NotNull String... parents
     ) {
-        NullCheck.requireNonNull(identifier, "identifier");
-        NullCheck.requireAllNonNull(parents, "parents");
+        NullValidation.requireNonNull(identifier, "identifier");
+        NullValidation.requireAllNonNull(parents, "parents");
         return resolveParentPath(
             identifier,
             String.join(IDENTIFIER_PATH_SEPARATOR, parents)
@@ -198,7 +198,7 @@ public final class IdentifierUtils {
     public static Identifier resolveParentPath(
         @NotNull Identifier identifier, byte @NotNull ... parents
     ) {
-        NullCheck.requireNonNull(identifier, "identifier");
+        NullValidation.requireNonNull(identifier, "identifier");
         StringBuilder result = new StringBuilder();
         for (byte parent : parents) {
             if (!result.isEmpty()) result.append(IDENTIFIER_PATH_SEPARATOR);
@@ -277,7 +277,7 @@ public final class IdentifierUtils {
     public static Identifier resolveParentPath(
         @NotNull Identifier identifier, short @NotNull... parents
     ) {
-        NullCheck.requireNonNull(identifier, "identifier");
+        NullValidation.requireNonNull(identifier, "identifier");
         StringBuilder result = new StringBuilder();
         for (short parent : parents) {
             if (!result.isEmpty()) result.append(IDENTIFIER_PATH_SEPARATOR);
@@ -356,7 +356,7 @@ public final class IdentifierUtils {
     public static Identifier resolveParentPath(
         @NotNull Identifier identifier, int @NotNull... parents
     ) {
-        NullCheck.requireNonNull(identifier, "identifier");
+        NullValidation.requireNonNull(identifier, "identifier");
         StringBuilder result = new StringBuilder();
         for (int parent : parents) {
             if (!result.isEmpty()) result.append(IDENTIFIER_PATH_SEPARATOR);
@@ -435,7 +435,7 @@ public final class IdentifierUtils {
     public static Identifier resolveParentPath(
         @NotNull Identifier identifier, long @NotNull... parents
     ) {
-        NullCheck.requireNonNull(identifier, "identifier");
+        NullValidation.requireNonNull(identifier, "identifier");
         StringBuilder result = new StringBuilder();
         for (long parent : parents) {
             if (!result.isEmpty()) result.append(IDENTIFIER_PATH_SEPARATOR);
@@ -514,7 +514,7 @@ public final class IdentifierUtils {
     public static Identifier resolveParentPath(
         @NotNull Identifier identifier, float @NotNull... parents
     ) {
-        NullCheck.requireNonNull(identifier, "identifier");
+        NullValidation.requireNonNull(identifier, "identifier");
         StringBuilder result = new StringBuilder();
         for (float parent : parents) {
             if (!result.isEmpty()) result.append(IDENTIFIER_PATH_SEPARATOR);
@@ -593,7 +593,7 @@ public final class IdentifierUtils {
     public static Identifier resolveParentPath(
         @NotNull Identifier identifier, double @NotNull... parents
     ) {
-        NullCheck.requireNonNull(identifier, "identifier");
+        NullValidation.requireNonNull(identifier, "identifier");
         StringBuilder result = new StringBuilder();
         for (double parent : parents) {
             if (!result.isEmpty()) result.append(IDENTIFIER_PATH_SEPARATOR);
@@ -672,7 +672,7 @@ public final class IdentifierUtils {
     public static Identifier resolveParentPath(
         @NotNull Identifier identifier, boolean @NotNull... parents
     ) {
-        NullCheck.requireNonNull(identifier, "identifier");
+        NullValidation.requireNonNull(identifier, "identifier");
         StringBuilder result = new StringBuilder();
         for (boolean parent : parents) {
             if (!result.isEmpty()) result.append(IDENTIFIER_PATH_SEPARATOR);
@@ -752,7 +752,7 @@ public final class IdentifierUtils {
     public static Identifier resolveParentPath(
         @NotNull Identifier identifier, char @NotNull... parents
     ) {
-        NullCheck.requireNonNull(identifier, "identifier");
+        NullValidation.requireNonNull(identifier, "identifier");
         StringBuilder result = new StringBuilder();
         for (char parent : parents) {
             if (!result.isEmpty()) result.append(IDENTIFIER_PATH_SEPARATOR);
@@ -793,8 +793,8 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, @NotNull String path
     ) {
-        NullCheck.requireNonNull(parent, "parent");
-        NullCheck.requireNonNull(path, "path");
+        NullValidation.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(path, "path");
         return parent
             .withSuffix(IDENTIFIER_PATH_SEPARATOR)
             .withSuffix(path);
@@ -838,8 +838,8 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, @NotNull String... paths
     ) {
-        NullCheck.requireNonNull(parent, "parent");
-        NullCheck.requireAllNonNull(paths, "paths");
+        NullValidation.requireNonNull(parent, "parent");
+        NullValidation.requireAllNonNull(paths, "paths");
 
         String finalPath = String.join(IDENTIFIER_PATH_SEPARATOR, paths);
 
@@ -875,7 +875,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, byte path
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         return parent
             .withSuffix(IDENTIFIER_PATH_SEPARATOR)
             .withSuffix(Byte.toString(path));
@@ -917,7 +917,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, byte @NotNull... paths
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         StringBuilder strPath = new StringBuilder();
         for (byte path : paths) {
             strPath.append(IDENTIFIER_PATH_SEPARATOR)
@@ -955,7 +955,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, short path
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         return parent
             .withSuffix(IDENTIFIER_PATH_SEPARATOR)
             .withSuffix(Short.toString(path));
@@ -997,7 +997,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, short @NotNull... paths
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         StringBuilder strPath = new StringBuilder();
         for (short path : paths) {
             strPath.append(IDENTIFIER_PATH_SEPARATOR)
@@ -1035,7 +1035,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, int path
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         return parent
             .withSuffix(IDENTIFIER_PATH_SEPARATOR)
             .withSuffix(Integer.toString(path));
@@ -1074,7 +1074,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, int @NotNull... paths
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         StringBuilder strPath = new StringBuilder();
         for (int path : paths) {
             strPath.append(IDENTIFIER_PATH_SEPARATOR)
@@ -1112,7 +1112,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, long path
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         return parent
             .withSuffix(IDENTIFIER_PATH_SEPARATOR)
             .withSuffix(Long.toString(path));
@@ -1150,7 +1150,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, long @NotNull... paths
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         StringBuilder strPath = new StringBuilder();
         for (long path : paths) {
             strPath.append(IDENTIFIER_PATH_SEPARATOR)
@@ -1188,7 +1188,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, float path
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         return parent
             .withSuffix(IDENTIFIER_PATH_SEPARATOR)
             .withSuffix(Float.toString(path));
@@ -1230,7 +1230,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, float @NotNull... paths
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         StringBuilder strPath = new StringBuilder();
         for (float path : paths) {
             strPath.append(IDENTIFIER_PATH_SEPARATOR)
@@ -1268,7 +1268,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, double path
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         return parent
             .withSuffix(IDENTIFIER_PATH_SEPARATOR)
             .withSuffix(Double.toString(path));
@@ -1311,7 +1311,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, double @NotNull... paths
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         StringBuilder strPath = new StringBuilder();
         for (double path : paths) {
             strPath.append(IDENTIFIER_PATH_SEPARATOR)
@@ -1349,7 +1349,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, boolean path
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         return parent
             .withSuffix(IDENTIFIER_PATH_SEPARATOR)
             .withSuffix(Boolean.toString(path));
@@ -1392,7 +1392,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, boolean @NotNull... paths
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         StringBuilder strPath = new StringBuilder();
         for (boolean path : paths) {
             strPath.append(IDENTIFIER_PATH_SEPARATOR)
@@ -1430,7 +1430,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, char path
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         return parent
             .withSuffix(IDENTIFIER_PATH_SEPARATOR)
             .withSuffix(Character.toString(path));
@@ -1473,7 +1473,7 @@ public final class IdentifierUtils {
     public static Identifier resolveSubPath(
         @NotNull Identifier parent, char @NotNull... paths
     ) {
-        NullCheck.requireNonNull(parent, "parent");
+        NullValidation.requireNonNull(parent, "parent");
         StringBuilder strPath = new StringBuilder();
         for (char path : paths) {
             strPath.append(IDENTIFIER_PATH_SEPARATOR)

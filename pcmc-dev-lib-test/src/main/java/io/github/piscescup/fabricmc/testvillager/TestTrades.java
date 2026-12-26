@@ -1,7 +1,7 @@
 package io.github.piscescup.fabricmc.testvillager;
 
 import io.github.piscescup.fabricmc.api.trade.VillagerProfessionTradesPostRegistrable;
-import io.github.piscescup.fabricmc.impl.registers.trade.VillagerProfessionTradesRegisterFactory;
+import io.github.piscescup.fabricmc.api.trade.VillagerProfessionTradesRegisterFactory;
 import net.minecraft.world.item.Items;
 
 import static io.github.piscescup.fabricmc.api.trade.VillagerLevelTradeBuilder.trade;
@@ -17,6 +17,8 @@ public class TestTrades {
             .add(
                 "coal_for_emerald", trade(Items.COAL, 16, Items.EMERALD, 1, 16, 2)
             )
+        )
+        .novice(level -> level
             .add(
                 "emerald_for_apples", trade(Items.EMERALD, 1, Items.APPLE, 4, 12, 1)
             )

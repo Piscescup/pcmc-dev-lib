@@ -1,0 +1,35 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "pcmc-dev-lib-test:test_block1"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_two_wool": {
+      "conditions": {
+        "items": [
+          {
+            "count": {
+              "min": 2
+            },
+            "items": "#minecraft:wool"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_two_wool"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "pcmc-dev-lib-test:test_block1"
+    ]
+  }
+}

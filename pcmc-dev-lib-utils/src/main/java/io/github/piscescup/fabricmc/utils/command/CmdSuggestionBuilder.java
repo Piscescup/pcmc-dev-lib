@@ -3,7 +3,7 @@ package io.github.piscescup.fabricmc.utils.command;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.suggestion.SuggestionProvider;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import io.github.piscescup.util.validation.NullCheck;
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
 import net.minecraft.commands.CommandSourceStack;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -142,7 +142,7 @@ public final class CmdSuggestionBuilder<S> {
      * @throws NullPointerException if {@code suggestion} is {@code null}
      */
     public CmdSuggestionBuilder<S> suggest(@NotNull final String suggestion) {
-        NullCheck.requireNonNull(suggestion, "suggestion");
+        NullValidation.requireNonNull(suggestion, "suggestion");
         this.suggestions.add(suggestion.replace(' ', '_'));
         return this;
     }
@@ -159,7 +159,7 @@ public final class CmdSuggestionBuilder<S> {
      * @throws NullPointerException if {@code suggestion} is {@code null}
      */
     public <T> CmdSuggestionBuilder<S> suggest(@NotNull final T suggestion) {
-        NullCheck.requireNonNull(suggestion, "suggestion");
+        NullValidation.requireNonNull(suggestion, "suggestion");
 
         String result = suggestion instanceof CommandSuggestible suggestible?
             suggestible.toSuggestionString() :
@@ -182,7 +182,7 @@ public final class CmdSuggestionBuilder<S> {
     public <T> CmdSuggestionBuilder<S> suggest(
         @NotNull final Stream<T> suggestions
     ) {
-        NullCheck.requireNonNull(suggestions, "suggestions");
+        NullValidation.requireNonNull(suggestions, "suggestions");
         suggestions
             .forEach(this::suggest);
 
@@ -201,7 +201,7 @@ public final class CmdSuggestionBuilder<S> {
     public CmdSuggestionBuilder<S> suggestDynamic(
         @NotNull final Function<CommandContext<S>, ? extends Iterable<?>> suggestionProvider
     ) {
-        NullCheck.requireNonNull(
+        NullValidation.requireNonNull(
             suggestionProvider,
             "suggestionProvider"
         );
@@ -222,7 +222,7 @@ public final class CmdSuggestionBuilder<S> {
     public <E extends Enum<E>> CmdSuggestionBuilder<S> suggest(
         @NotNull final E suggestion
     ) {
-        NullCheck.requireNonNull(suggestion, "suggestion");
+        NullValidation.requireNonNull(suggestion, "suggestion");
         String result = suggestion instanceof CommandSuggestible suggestible?
             suggestible.toSuggestionString() :
             suggestion.name().toLowerCase(Locale.ROOT);
@@ -243,7 +243,7 @@ public final class CmdSuggestionBuilder<S> {
     public <E extends Enum<E>> CmdSuggestionBuilder<S> suggest(
         @NotNull final Class<E> suggestions
     ) {
-        NullCheck.requireNonNull(suggestions, "suggestions");
+        NullValidation.requireNonNull(suggestions, "suggestions");
         E[] enumConstants = suggestions.getEnumConstants();
         for (E constant : enumConstants) {
             suggest(constant);
@@ -265,7 +265,7 @@ public final class CmdSuggestionBuilder<S> {
     public <T> CmdSuggestionBuilder<S> suggest(
         @NotNull final Iterable<T> suggestions
     ) {
-        NullCheck.requireAllNonNull(suggestions, "suggestions");
+        NullValidation.requireAllNonNull(suggestions, "suggestions");
         for (final T suggestion : suggestions) {
             suggest(suggestion);
         }
@@ -284,7 +284,7 @@ public final class CmdSuggestionBuilder<S> {
     public CmdSuggestionBuilder<S> suggestStrings(
         @NotNull final Iterable<String> suggestions
     ) {
-        NullCheck.requireAllNonNull(suggestions, "suggestions");
+        NullValidation.requireAllNonNull(suggestions, "suggestions");
         suggestions.forEach(this::suggest);
         return this;
     }
@@ -413,7 +413,7 @@ public final class CmdSuggestionBuilder<S> {
     public CmdSuggestionBuilder<S> suggestArray(
         @NotNull final String[] suggestions
     ) {
-        NullCheck.requireAllNonNull(suggestions, "suggestions");
+        NullValidation.requireAllNonNull(suggestions, "suggestions");
         this.suggestions.addAll(Arrays.asList(suggestions));
         return this;
     }
@@ -432,7 +432,7 @@ public final class CmdSuggestionBuilder<S> {
     public <T> CmdSuggestionBuilder<S> suggestArray(
         @NotNull final T @NotNull [] suggestions
     ) {
-        NullCheck.requireAllNonNull(suggestions, "suggestions");
+        NullValidation.requireAllNonNull(suggestions, "suggestions");
         for (var suggestion : suggestions) {
             suggest(suggestion);
         }
@@ -456,13 +456,13 @@ public final class CmdSuggestionBuilder<S> {
                 new LinkedHashSet<>(fixedSuggestions);
 
             for (var provider : dynamicProviders) {
-                Iterable<?> values = NullCheck.requireNonNull(
+                Iterable<?> values = NullValidation.requireNonNull(
                     provider.apply(context),
                     "dynamic suggestions"
                 );
 
                 for (Object value : values) {
-                    NullCheck.requireNonNull(
+                    NullValidation.requireNonNull(
                         value,
                         "dynamic suggestion"
                     );

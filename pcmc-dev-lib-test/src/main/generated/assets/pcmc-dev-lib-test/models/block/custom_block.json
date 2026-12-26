@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "bottom": "pcmc-dev-lib-test:block/custom_block_bottom",
+    "side": "pcmc-dev-lib-test:block/custom_block_side",
+    "top": "pcmc-dev-lib-test:block/custom_block_top"
+  }
+}

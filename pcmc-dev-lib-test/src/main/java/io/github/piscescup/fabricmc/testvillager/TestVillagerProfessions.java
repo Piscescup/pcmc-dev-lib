@@ -1,7 +1,7 @@
 package io.github.piscescup.fabricmc.testvillager;
 
+import io.github.piscescup.fabricmc.api.villager.VillagerProfessionRegisterFactory;
 import io.github.piscescup.fabricmc.constants.MCLanguage;
-import io.github.piscescup.fabricmc.impl.registers.villager.VillagerProfessionRegisterFactory;
 import io.github.piscescup.fabricmc.testpoi.TestPOIs;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.npc.villager.VillagerProfession;

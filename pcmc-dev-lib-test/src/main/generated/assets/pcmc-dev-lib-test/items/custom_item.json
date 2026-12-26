@@ -1,0 +1,6 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "pcmc-dev-lib-test:item/custom_item"
+  }
+}

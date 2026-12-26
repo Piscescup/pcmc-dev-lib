@@ -7,7 +7,7 @@ import io.github.piscescup.fabricmc.constants.MCLanguage;
 import io.github.piscescup.fabricmc.utils.command.CmdSuggestionBuilder;
 import io.github.piscescup.fabricmc.utils.command.CommandFeedback;
 import io.github.piscescup.fabricmc.utils.command.CommandSuggestible;
-import io.github.piscescup.interfaces.Builder;
+import io.github.piscescup.pcommon.contract.Builder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;

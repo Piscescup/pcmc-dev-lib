@@ -2,6 +2,7 @@ package io.github.piscescup.fabricmc.datagen.recipe;
 
 import io.github.piscescup.fabricmc.api.recipe.RecipeRegistrable;
 import io.github.piscescup.fabricmc.store.recipe.ReadableRecipeRegistrablesHolder;
+import io.github.piscescup.fabricmc.store.recipe.RecipeGenerationContext;
 import net.fabricmc.fabric.api.datagen.v1.FabricPackOutput;
 import net.fabricmc.fabric.api.datagen.v1.provider.FabricRecipeProvider;
 import net.minecraft.core.HolderLookup;
@@ -10,87 +11,69 @@ import net.minecraft.data.recipes.RecipeProvider;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.concurrent.CompletableFuture;
+import java.util.function.Consumer;
 
 /**
- * Generates recipe and recipe-advancement data from collected definitions.
- *
- * <p>The constructor retains the collection exposed by a
- * {@link ReadableRecipeRegistrablesHolder}. When Fabric invokes the provider,
- * each {@link RecipeRegistrable} is saved under its default identifier using a
- * shared {@link RecipeGenerationContextImpl}.</p>
- *
- * <p>With the supplied mutable holder, the retained collection is a live,
- * unmodifiable view. Recipe definitions registered after provider construction
- * remain visible as long as registration finishes before the provider iterates
- * the collection.</p>
+ * Saves all recipes through the same output so Fabric checks IDs across callbacks.
  *
  * @author REN YuanTong
  * @since 1.0.0
- * @see RecipeRegistrable
- * @see ReadableRecipeRegistrablesHolder
  */
-public class RecipesGenerator
-    extends FabricRecipeProvider
-{
-    /** The stable name reported to Fabric's data-generator diagnostics. */
-    private static final String PCMC_DEV_LIB_RECIPE_GENERATOR_NAME =
-        "PC MC Develop Lib Recipe Generator";
-
-    /** Recipe definitions traversed when the provider builds its output. */
+public class RecipesGenerator extends FabricRecipeProvider {
     private final Collection<RecipeRegistrable<?>> recipes;
+    private final List<Consumer<RecipeGenerationContext>> contributors;
 
     /**
-     * Creates a recipe provider backed by a readable recipe holder.
+     * Generates the collected recipes.
      *
-     * @param output           the Fabric pack output receiving generated files
-     * @param registriesFuture the future supplying registry lookup data
-     * @param recipesHolder    the holder whose recipe collection should be generated
-     * @throws NullPointerException if {@code recipesHolder} is {@code null}
+     * @param output the Fabric data pack output
+     * @param registries registry lookup for this generation run
+     * @param holder source of the collected recipe declarations
      */
     public RecipesGenerator(
         FabricPackOutput output,
-        CompletableFuture<HolderLookup.Provider> registriesFuture,
-        @NotNull ReadableRecipeRegistrablesHolder recipesHolder
+        CompletableFuture<HolderLookup.Provider> registries,
+        ReadableRecipeRegistrablesHolder holder
     ) {
-        super(output, registriesFuture);
-        this.recipes = recipesHolder.recipes();
+        this(output, registries, holder, List.of());
     }
 
     /**
-     * Creates the Minecraft provider that saves each retained recipe definition.
+     * Runs the callbacks in order after saving the collected recipes.
      *
-     * @param registries the registry lookup for this generation run
-     * @param output     the output receiving recipes and their advancements
-     * @return a provider that traverses the retained recipes in collection order
+     * @param output the Fabric data pack output
+     * @param registries registry lookup for this generation run
+     * @param holder source of the collected recipe declarations
+     * @param contributors additional recipes using the same provider and output
      */
-    @Override
-    @NotNull
-    protected RecipeProvider createRecipeProvider(
-        HolderLookup.@NotNull Provider registries,
-        @NotNull RecipeOutput output
+    public RecipesGenerator(
+        FabricPackOutput output,
+        CompletableFuture<HolderLookup.Provider> registries,
+        ReadableRecipeRegistrablesHolder holder,
+        List<Consumer<RecipeGenerationContext>> contributors
     ) {
-        return new RecipeProvider(registries, output) {
+        super(output, registries);
+        this.recipes = holder.recipes();
+        this.contributors = List.copyOf(contributors);
+    }
+
+    @Override
+    protected @NotNull RecipeProvider createRecipeProvider(
+        HolderLookup.@NotNull Provider registries, @NotNull RecipeOutput output
+    ) {
+        return new RecipeGenerationContextImpl(registries, output) {
             @Override
             public void buildRecipes() {
-                RecipeGenerationContextImpl context =
-                    new RecipeGenerationContextImpl(registries, output);
-
-                for (RecipeRegistrable<?> registrable : recipes) {
-                    registrable.save(context);
-                }
+                recipes.forEach(recipe -> recipe.save(this));
+                contributors.forEach(contributor -> contributor.accept(this));
             }
         };
     }
 
-    /**
-     * Returns the provider name displayed in data-generator output.
-     *
-     * @return {@value #PCMC_DEV_LIB_RECIPE_GENERATOR_NAME}
-     */
     @Override
-    @NotNull
-    public String getName() {
-        return PCMC_DEV_LIB_RECIPE_GENERATOR_NAME;
+    public @NotNull String getName() {
+        return "PC MC Develop Lib Recipe Generator";
     }
 }

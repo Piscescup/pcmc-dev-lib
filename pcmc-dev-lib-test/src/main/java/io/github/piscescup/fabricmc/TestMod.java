@@ -5,7 +5,7 @@ import io.github.piscescup.fabricmc.testblocks.TestBlocks;
 import io.github.piscescup.fabricmc.testcreativetabs.TestCreativeModeTabs;
 import io.github.piscescup.fabricmc.testitems.TestItems;
 import io.github.piscescup.fabricmc.testpoi.TestPOIs;
-import io.github.piscescup.fabricmc.testrecipes.TestCraftingRecipes;
+import io.github.piscescup.fabricmc.testrecipes.TestRecipes;
 import io.github.piscescup.fabricmc.testtags.TestBlockTags;
 import io.github.piscescup.fabricmc.testtags.TestItemTagKeys;
 import io.github.piscescup.fabricmc.testtags.TestPOITags;
@@ -29,7 +29,7 @@ public class TestMod implements ModInitializer {
         TestBlockTags.registerBlockTags();
         TestPOITags.registerPOITags();
 
-        TestCraftingRecipes.registerRecipes();
+        TestRecipes.registerRecipes();
 
         TestPOIs.registerPOIs();
 

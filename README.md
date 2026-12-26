@@ -1,8 +1,9 @@
 # PCMC Develop Lib
 
 **PiscesCup Minecraft Develop Library** (**PCMC Dev Lib**, mod namespace: `pcmc-dev-lib`) is a Java library for
-Fabric mods. It provides fluent APIs for registering content and generating the
-related language, tag, recipe, and villager-trade data for Minecraft 26.2.
+Fabric mods. It provides fluent APIs for registering content and generating
+models, blockstates, block loot, translations, tags, recipes and villager trades
+for Minecraft 26.2.
 
 > [!WARNING]
 > The library is under active development. Public APIs may change before the
@@ -21,12 +22,14 @@ related language, tag, recipe, and villager-trade data for Minecraft 26.2.
 
 - Items and custom item subclasses
 - Blocks, custom block subclasses, and their block items
+- Item and block models, client item definitions and blockstates
+- Block loot tables
 - Creative mode tabs
 - Tags for items, blocks, entities, POIs, and other registries
-- Shaped and shapeless crafting recipes
+- Shaped and shapeless crafting, smelting, blasting, smoking, campfire cooking and stonecutting
 - Points of interest (POIs)
 - Villager professions and level-based trades
-- Language data generation
+- Language and tag discovery with optional data generation checks
 - Identifier path utilities
 
 ## Installation
@@ -57,6 +60,33 @@ dependencies {
 </dependency>
 ```
 
+
+## Modules and migration
+
+The root dependency exposes `pcmc-dev-lib-core`, `pcmc-dev-lib-datagen` and
+`pcmc-dev-lib-utils`. Core contains the registration API and its implementations.
+Data generation depends on core. The root Fabric jar bundles all three modules
+and the runtime dependencies of `pcommon-util`.
+
+When migrating from the split API and implementation modules, recompile the
+consuming mod and update its Fabric dependencies and imports.
+
+- Direct module users can replace the old API and implementation dependencies
+  with `pcmc-dev-lib-core`. Add `pcmc-dev-lib-datagen` for data generation.
+- Factories live alongside the public registration stages, for example
+  `io.github.piscescup.fabricmc.api.item.ItemRegisterFactory` and
+  `io.github.piscescup.fabricmc.api.block.BlockRegisterFactory`.
+- `RegisterFactory<R>` is now the abstract base class. `PreRegistrable<POST>`
+  takes just the result type. Registry entries retain their concrete type
+  through `register().translate(...).collectsTo(...).get()`.
+- `io.github.piscescup.fabricmc.api.RegistrationMetadata` is a record containing
+  the resource key and entry. Its `identifier()` comes from the key.
+- Use the factory's `extend(tag)` for existing tags and
+  `DataGeneratorCollectors.of(MOD_ID)` for the mod's own data.
+- Use `io.github.piscescup.fabricmc.api.recipe.RecipeRegisterFactory` for all
+  seven built-in recipe methods. Store mixed declarations as `RecipeRegistrable<?>`.
+  Passing no count to `unlockedBy` now accepts any non-empty matching stack.
+  Pass `1` explicitly for the previous exact-one item check. Tag counts are honored.
 
 ## Quick start
 
@@ -132,6 +162,7 @@ public final class ModItems {
     public static final Item RAW_SAPPHIRE = ITEMS.path("raw_sapphire")
         .properties(new Item.Properties())
         .register()
+        .model(ItemModels.generated())
         .translate(MCLanguage.EN_US, "Raw Sapphire")
         .translate(MCLanguage.ZH_CN, "粗制蓝宝石")
         .get();
@@ -140,7 +171,9 @@ public final class ModItems {
         .path("magic_wand", MagicWand::new)
         .properties(new Item.Properties().fireResistant())
         .register()
+        .model(ItemModels.handheld())
         .translate(MCLanguage.EN_US, "Magic Wand")
+        .translate(MCLanguage.ZH_CN, "魔杖")
         .get();
 
     public static void initialize() {
@@ -163,12 +196,12 @@ public final class MagicWand extends Item {
 
 ### Blocks and block items
 
-`BlockRegistryFactory` registers a block together with its item form:
+`BlockRegisterFactory` registers a block together with its item form:
 
 ```java
 public final class ModBlocks {
-    private static final BlockRegistryFactory BLOCKS =
-        BlockRegistryFactory.ofNamespace(ExampleMod.MOD_ID);
+    private static final BlockRegisterFactory BLOCKS =
+        BlockRegisterFactory.ofNamespace(ExampleMod.MOD_ID);
 
     public static final Block SAPPHIRE_BLOCK = BLOCKS.path("sapphire_block")
         .blockProperties(BlockBehaviour.Properties.of()
@@ -177,7 +210,10 @@ public final class ModBlocks {
             .requiresCorrectToolForDrops())
         .blockItemProperties(new Item.Properties().fireResistant())
         .register()
+        .model(BlockModels.cubeAll())
+        .loot(LootTables.dropSelf())
         .translate(MCLanguage.EN_US, "Block of Sapphire")
+        .translate(MCLanguage.ZH_CN, "蓝宝石块")
         .get();
 
     public static final GlowingBlock GLOWING_BLOCK = BLOCKS
@@ -187,7 +223,10 @@ public final class ModBlocks {
             .sound(SoundType.ANVIL))
         .blockItemFactory(BlockItem::new)
         .register()
+        .model(BlockModels.cubeAll())
+        .loot(LootTables.dropSelf())
         .translate(MCLanguage.EN_US, "Glowing Block")
+        .translate(MCLanguage.ZH_CN, "发光方块")
         .get();
 
     public static void initialize() {
@@ -202,6 +241,95 @@ IDs, use `path(blockId, itemId)` or
 If you retain the `BlockPostRegistrable` returned by `register()`, use
 `blockItem()` and `blockItemId()` to access the matching item and its ID.
 
+### Models and block drops
+
+Declare models and block loot after `register()`. These declarations retain
+the concrete entry type and can be combined with translations in any order.
+The client model generators run only during client-enabled data generation.
+
+```java
+import io.github.piscescup.fabricmc.api.loot.LootTables;
+import io.github.piscescup.fabricmc.api.model.BlockModels;
+import io.github.piscescup.fabricmc.api.model.ItemModels;
+
+public static final Item RUBY = ITEMS.path("ruby")
+    .register()
+    .model(ItemModels.generated())
+    .get();
+
+public static final Block RUBY_BLOCK = BLOCKS.path("ruby_block")
+    .register()
+    .model(BlockModels.cubeAll())
+    .loot(LootTables.dropSelf())
+    .get();
+```
+
+Supply `textures/item/ruby.png` and `textures/block/ruby_block.png` under
+`src/main/resources/assets/<modid>/`. The generated pack contains two item
+definitions under `items/`, two models under `models/item/` and `models/block/`,
+one blockstate and one table under `data/<modid>/loot_table/blocks/`.
+The block item references the block model by default. To use a different
+inventory appearance, add `.itemModel(ItemModels.generated())` to the block.
+This uses the actual item ID even when the two registration paths differ.
+
+| Declaration | Default behavior |
+| --- | --- |
+| `ItemModels.generated()`, `handheld()`, `handheldRod()` | One sprite at `item/<path>` using the chosen item template |
+| `ItemModels.layered("base", "overlay")` | Two or three sprites in layer order |
+| `BlockModels.cubeAll()` | One sprite at `block/<path>` on all six faces |
+| `BlockModels.cubeBottomTop()` | Sprites ending in `_bottom`, `_top` and `_side` |
+| `BlockModels.column()`, `rotatedPillar()` | Side and end sprites ending in `_side` and `_top`. The rotated form requires `AXIS` |
+| `BlockModels.cross()` | Untinted cross with a flat inventory model using the same sprite |
+| `BlockModels.booleanCube(BlockStateProperties.LIT, "_on")` | Base model for false, suffixed model and sprite for true. The block must have the given property |
+| `ItemModels.existing(id)`, `BlockModels.existing(id)` | Reference a model such as `examplemod:block/workbench` supplied by another declaration or by hand |
+
+Overrides return new declarations. Plain sprite paths are relative to the
+entry's `item/` or `block/` directory. A namespaced string or an `Identifier`
+specifies an exact sprite ID. Omit `textures/` and `.png`.
+
+```java
+var wand = ItemModels.handheld().texture("tools/ruby_wand");
+var gem = BlockModels.cubeBottomTop().top("gem_top").side("minecraft:block/stone").bottom("gem_base");
+var pillar = BlockModels.rotatedPillar().side("striped").end("rings");
+```
+
+For block drops, choose `LootTables.dropSelf()`, `dropOther(item)`, `ore(item)`,
+`silkTouchOnly()` or `empty()`. Ore drops use the vanilla Silk Touch and Fortune
+rules. Silk Touch in `ore(...)` requires a linked block item. Use a custom rule
+if the item factory produces an independent `Item`. An empty table intentionally
+drops nothing. For a custom rule, use
+`LootTables.custom((provider, block) -> provider.createSlabItemTable(block))`
+on a slab. Blocks configured without a loot table should omit `loot(...)`.
+
+#### Reuse a state model for another item
+
+This lamp uses `block/preview_lamp.png` when off and `block/preview_lamp_on.png`
+when lit. The inventory item and the block have different IDs. The separate
+icon reuses the lit model without generating another model or requiring an
+extra texture.
+
+```java
+private static Identifier id(String path) {
+    return Identifier.fromNamespaceAndPath(ExampleMod.MOD_ID, path);
+}
+
+public static final RedstoneLampBlock LAMP = BLOCKS
+    .path(id("preview_lamp"), id("lamp_in_hand"), RedstoneLampBlock::new)
+    .register()
+    .model(BlockModels.booleanCube(BlockStateProperties.LIT, "_on"))
+    .loot(LootTables.dropSelf())
+    .get();
+
+public static final Item LIT_ICON = ITEMS.path("lit_icon")
+    .register()
+    .model(ItemModels.existing(id("block/preview_lamp_on")))
+    .get();
+```
+
+The generated `items/lamp_in_hand.json` references the off model. The block
+loot table drops `lamp_in_hand`. The model declaration controls appearance
+only. Configure light emission separately on the block properties.
+
 ### Creative mode tabs
 
 ```java
@@ -215,6 +343,7 @@ public final class ModCreativeTabs {
         .add(ModBlocks.SAPPHIRE_BLOCK)
         .register()
         .translate(MCLanguage.EN_US, "Example Mod")
+        .translate(MCLanguage.ZH_CN, "示例模组")
         .get();
 
     public static void initialize() {
@@ -264,17 +393,21 @@ For another registry, use
 
 #### Adding to a vanilla tag
 
-Use `ofVanilla(...)` when the tag key already exists:
+Use the factory for the mod contributing the members. The tag keeps its own
+namespace, and data generation picks up only that mod's contributions.
 
 ```java
+private static final TagKeyRegisterFactory<Block> BLOCK_TAGS =
+    TagKeyRegisterFactory.blocksTagOfNamespace(ExampleMod.MOD_ID);
+
 public static final TagKey<Block> MINEABLE_WITH_PICKAXE =
-    TagKeyRegisterFactory.ofVanilla(BlockTags.MINEABLE_WITH_PICKAXE)
+    BLOCK_TAGS.extend(BlockTags.MINEABLE_WITH_PICKAXE)
         .addEntries(ModBlocks.SAPPHIRE_BLOCK)
         .register()
         .get();
 
 public static final TagKey<Block> NEEDS_IRON_TOOL =
-    TagKeyRegisterFactory.ofVanilla(BlockTags.NEEDS_IRON_TOOL)
+    BLOCK_TAGS.extend(BlockTags.NEEDS_IRON_TOOL)
         .addEntries(ModBlocks.SAPPHIRE_BLOCK)
         .register()
         .get();
@@ -290,67 +423,93 @@ Tag members can be supplied in several forms:
 |         `addTag(tag)` / `addTags(tags...)`         | Include other tags from the same registry |
 
 All keys and nested tags passed to one declaration must target the same
-registry as that tag.
+registry as that tag. A completed tag declaration exposes `get()`,
+`identifier()`, `tagResourceKey()`, `translate(...)` and `collectsTo(...)`.
+Use `tagResourceKey()` for the target registry. Entry metadata and `resourceKey()`
+are specific to registry entries.
 
-### Crafting recipes
+### Recipes
 
-Recipes are declarations used by data generation. Every recipe must have at
-least one unlock criterion.
-
-### Crafting Recipe: Shapeless recipe & Shaped recipe
+Use one `RecipeRegisterFactory` per mod. The path sets the recipe ID in that
+namespace. Each call starts a new declaration, even when several recipes
+produce the same item. Register each declaration once and enable
+`recipesProvider()` in the data generator.
 
 ```java
-public final class ModCraftingRecipes {
-  private static final Collection<RecipeRegistrable<?>> RECIPES =
-          new ArrayList<>();
+import io.github.piscescup.fabricmc.api.recipe.RecipeRegisterFactory;
 
-  private static final CraftingRecipeRegisterFactory FACTORY =
-          CraftingRecipeRegisterFactory.ofNamespace(MOD_ID);
+public final class ModRecipes {
+    private static final RecipeRegisterFactory RECIPES =
+        RecipeRegisterFactory.ofNamespace(ExampleMod.MOD_ID);
 
-  public static final ShapelessCraftingRecipeRegistrable TEST_ITEM_1_RECIPE = FACTORY
-          .shapeless("test_item1", RecipeCategory.MISC, TestItems.ITEM1)
-          .requires(Items.DIAMOND)
-          .requires(ItemTags.WOOL)
-          .unlockedBy("test_item1", Items.DIAMOND)
-          .collectsTo(RECIPES);
+    public static void initialize() {
+        RECIPES.shaped("sapphire_block", RecipeCategory.BUILDING_BLOCKS, ModBlocks.SAPPHIRE_BLOCK)
+            .pattern("SSS")
+            .pattern("SSS")
+            .pattern("SSS")
+            .define('S', ModItems.RAW_SAPPHIRE)
+            .unlockedBy("has_sapphire", ModItems.RAW_SAPPHIRE)
+            .register();
 
-  public static final ShapedCraftingRecipeRegistrable SAPPHIRE_BLOCK = FACTORY
-          .shaped(
-                  "sapphire_block",
-                  RecipeCategory.BUILDING_BLOCKS,
-                  ModBlocks.SAPPHIRE_BLOCK
-          )
-          .pattern("SSS")
-          .pattern("SSS")
-          .pattern("SSS")
-          .define('S', ModItems.RAW_SAPPHIRE)
-          .unlockedBy("has_sapphire", ModItems.RAW_SAPPHIRE)
-          .collectsTo(RECIPES);
+        RECIPES.shapeless("sapphires_from_block", RecipeCategory.MISC, ModItems.RAW_SAPPHIRE, 9)
+            .requires(ModBlocks.SAPPHIRE_BLOCK)
+            .unlockedBy("has_block", ModBlocks.SAPPHIRE_BLOCK)
+            .register();
 
-  public static void registerRecipes() {
-    RECIPES.forEach(RecipeRegistrable::register);
-  }
+        RECIPES.smelting("sapphire_from_smelting", RecipeCategory.MISC, ModItems.RAW_SAPPHIRE)
+            .requires(ModBlocks.GLOWING_BLOCK)
+            .experience(0.7F)
+            .unlockedBy("has_glowing_block", ModBlocks.GLOWING_BLOCK)
+            .register();
+
+        RECIPES.stonecutting("sapphires_from_cutting", RecipeCategory.MISC, ModItems.RAW_SAPPHIRE, 4)
+            .requires(ModBlocks.GLOWING_BLOCK)
+            .unlockedBy("has_glowing_block", ModBlocks.GLOWING_BLOCK)
+            .register();
+    }
 }
-
 ```
 
-`requires(...)` accepts an item, block, item tag, or `Ingredient`. Overloads are
-available for repeated ingredients.
+| Method | Inputs and options |
+| --- | --- |
+| `shaped` | Use `pattern` and `define` for the grid. Set `showNotification(false)` to hide the unlock notification. |
+| `shapeless` | Add ingredients with `requires`. Use `requires(item, count)` for repeated slots. |
+| `smelting` | One input. Defaults to 200 ticks. |
+| `blasting` | One input. Defaults to 100 ticks. |
+| `smoking` | One input, food category. Defaults to 100 ticks. |
+| `campfireCooking` | One input, food category. The 26.2 codec defaults to 100 ticks. Use `cookingTime(600)` for 30 seconds at 20 TPS. |
+| `stonecutting` | One input. The optional fourth argument sets the output count. Minecraft 26.2 ignores `group` for this type. |
 
-Register this declaration from `initialize()` as well:
+Cooking and stonecutting accept exactly one `requires(...)` call with an item,
+block, item tag or `Ingredient`. Cooking supports `experience(float)` (default
+zero) and `cookingTime(int)` in ticks. Smelting and blasting map `FOOD` to
+`CookingBookCategory.FOOD`, `BUILDING_BLOCKS` to `BLOCKS`, and everything else
+to `MISC`. To override this mapping, pass the cooking category before the
+result, as in `RECIPES.blasting(path, category, CookingBookCategory.BLOCKS, result)`.
+
+A shapeless `ItemStack` result captures its item, count and component changes
+when declared. An explicit count overrides only the quantity. Use
+`ItemStackTemplate` when item components have yet to be bound.
+
+#### Unlock conditions
+
+Supply at least one unlock condition. Names must be unique within each recipe
+across all overloads. Minecraft reserves `has_the_recipe` and treats separate
+conditions as alternatives. Counts test one stack.
 
 ```java
-SAPPHIRE_BLOCK.register();
+.unlockedBy("has_wool", ItemTags.WOOL)                         // any non-empty stack
+.unlockedBy("four_gems", ModItems.RAW_SAPPHIRE, 4)             // exactly four
+.unlockedBy("two_wool", ItemTags.WOOL, MinMaxBounds.Ints.atLeast(2))
+.unlockedBy("custom", context -> context.provider().has(Items.EMERALD))
 ```
 
-The path passed to `shaped(...)` or `shapeless(...)` is the recipe ID. It does
-not need to match the result item's ID. Use `group(...)` to assign a recipe-book
-group and `showNotification(false)` to hide a shaped recipe's unlock
-notification.
+A ready-made Minecraft `Criterion<?>` works too. A callback runs at generation
+time with the current registries. For a caller-managed collection, use
+`collectsTo(collection)` and call `register()` once on each collected declaration.
 
-If you prefer to manage several declarations as a collection, call
-`collectsTo(collection)` on each recipe and then call `register()` on every
-collected value.
+See [TestRecipes.java](pcmc-dev-lib-test/src/main/java/io/github/piscescup/fabricmc/testrecipes/TestRecipes.java)
+for all seven recipe methods.
 
 ### Points of interest
 
@@ -384,7 +543,8 @@ acquirable-job-site tag:
 
 ```java
 public static final TagKey<PoiType> ACQUIRABLE_JOB_SITES =
-    TagKeyRegisterFactory.ofVanilla(PoiTypeTags.ACQUIRABLE_JOB_SITE)
+    TagKeyRegisterFactory.poiTagOfNamespace(ExampleMod.MOD_ID)
+        .extend(PoiTypeTags.ACQUIRABLE_JOB_SITE)
         .addRegistryKey(ModPoiTypes.SAPPHIRE_WORKSTATION)
         .register()
         .get();
@@ -406,6 +566,8 @@ public final class ModVillagerTrades {
                     "coal_for_emerald",
                     trade(Items.COAL, 16, Items.EMERALD, 1, 16, 2)
                 )
+            )
+            .novice(level -> level
                 .add(
                     "emerald_for_sapphire",
                     trade(Items.EMERALD, 4, ModItems.RAW_SAPPHIRE, 1, 12, 5)
@@ -427,8 +589,12 @@ public final class ModVillagerTrades {
 }
 ```
 
-The available level methods are `novice`, `apprentice`, `journeyman`, `expert`,
-and `master`. Within a level:
+Both `novice` callbacks run in order on the same builder when the profession
+uses this declaration. Both trades enter the same pool. Each trade path must
+be unique within its level. If several callbacks set `amount` or another
+selection option, the last explicit value for that option wins.
+
+The same rules apply to `apprentice`, `journeyman`, `expert`, and `master`.
 
 - `add(path, trade)` declares a trade.
 - `include(tradeKey)` includes an existing trade.
@@ -464,8 +630,8 @@ Optional profession settings include `acquirableJobSite(...)`,
 
 ## Data generation
 
-Run data generation to create the JSON files declared through `translate`, tag,
-recipe, and villager-trade APIs.
+Run data generation to create JSON files from the declarations and callbacks
+selected by your collector. The generated pack references PNGs supplied by the mod.
 
 ### 1. Enable Fabric data generation
 
@@ -499,21 +665,18 @@ Add or merge the `fabric-datagen` entry in `fabric.mod.json`:
 ### 3. Select the providers
 
 ```java
+import io.github.piscescup.fabricmc.datagen.DataGeneratorCollectors;
+import io.github.piscescup.fabricmc.datagen.ValidationMode;
+
 public final class ExampleDataGenerator implements DataGeneratorEntrypoint {
     private final DataGeneratorCollectors collectors =
-        DataGeneratorCollectors.configuration()
-            .translationHolder(MutableTranslationsHolder.INSTANCE)
-            .tagKeyHolder(MutableTagKeysHolder.INSTANCE)
-            .recipeHolder(MutableReciperegistrablesHolder.INSTANCE)
-            .villagerTradesHolder(MutableVillagerTradeHolder.INSTANCE)
-            .build()
-            .langProvider(MCLanguage.EN_US)
-            .langProvider(MCLanguage.ZH_CN)
-            .tagProvider(Registries.ITEM)
-            .tagProvider(Registries.BLOCK)
-            .tagProvider(Registries.POINT_OF_INTEREST_TYPE)
+        DataGeneratorCollectors.of(ExampleMod.MOD_ID)
+            .allLanguagesProvider()
+            .allTagsProvider()
             .recipesProvider()
-            .villagerTradesProvider();
+            .modelsProvider()
+            .lootTablesProvider()
+            .validate(ValidationMode.STRICT);
 
     @Override
     public void onInitializeDataGenerator(FabricDataGenerator generator) {
@@ -528,20 +691,129 @@ public final class ExampleDataGenerator implements DataGeneratorEntrypoint {
 }
 ```
 
-All four holders are required by `configuration().build()`. Add only the
-providers you want to run after `build()`:
+Use the same mod ID as the registration factories. Automatic discovery takes
+place on the first call to `generate` or `buildRegistry`. Only nonempty languages
+and registries with collected tag members are discovered. Extending a vanilla
+tag contributes to its original namespace. Explicit selections and callbacks
+merge with automatic selections, including the villager trade tag provider.
+
+For custom data sources, `configuration()` still accepts the original four
+holders. The new `modelsHolder(...)` and `lootTablesHolder(...)` are optional.
+Implement `registries()` on custom tag holders to support discovery.
 
 |       Provider call        |                Generated data                 |
 |:--------------------------:|:---------------------------------------------:|
+| `allLanguagesProvider()` | Every language with registered translations |
+| `allTagsProvider()` | Every registry with collected tag members |
 |  `langProvider(language)`  |      One language file for that language      |
 | `tagProvider(registryKey)` |            Tags for that registry             |
-|    `recipesProvider()`     | Shaped and shapeless recipes and advancements |
+|    `recipesProvider()`     | Collected recipes, callbacks and advancements |
+| `modelsProvider()` | Blockstates, item definitions and models |
+| `lootTablesProvider()` | Block loot tables |
 | `villagerTradesProvider()` |  Villager trades, trade sets, and trade tags  |
 
-When using `villagerTradesProvider()`, keep the `buildRegistry(...)` override
-and use the same `DataGeneratorCollectors` instance in both entrypoint methods.
+Configure one collector before Fabric calls either entrypoint method.
+`generate(pack)` and `buildRegistry(builder)` can run concurrently. The first
+call closes configuration and prepares one shared trade snapshot. Mods with
+villager trades should also select `.villagerTradesProvider()` and keep the
+`buildRegistry` override.
 
-### 4. Run data generation
+### 4. Extend the selected providers
+
+Each language and registry gets one provider per collector. Repeated selections
+append callbacks in order. Registered data is written first. Use the callback
+to add translations to a language already selected in that pack. A separate
+`pack.addProvider(...)` targeting the same output can still conflict.
+
+```java
+DataGeneratorCollectors.of(ExampleMod.MOD_ID)
+    .langProvider(MCLanguage.EN_US)
+    .langProvider(MCLanguage.EN_US, (lookup, lang) ->
+        lang.add("gui.examplemod.title", "Gem Workshop"))
+    .langProvider(MCLanguage.EN_US, (lookup, lang) ->
+        lang.add("tooltip.examplemod.trade", "Trade with a gem trader"))
+    .tagProvider(Registries.ITEM, tags ->
+        tags.tag(ModTags.SAPPHIRES).add(tags.key(Items.EMERALD)))
+    .recipesProvider(ExampleDataGenerator::extraRecipes)
+    .villagerTradesProvider(trades -> trades.addTrade(
+        TagKey.create(Registries.VILLAGER_TRADE,
+            Identifier.fromNamespaceAndPath(ExampleMod.MOD_ID, "gem_trader/level_1")),
+        ResourceKey.create(Registries.VILLAGER_TRADE,
+            Identifier.fromNamespaceAndPath(ExampleMod.MOD_ID, "gem_trader/1/paper_for_emerald")),
+        VillagerLevelTradeBuilder.trade(Items.PAPER, 16, Items.EMERALD, 1, 12, 2)
+    ));
+```
+
+Use `context.provider()` to call the active Minecraft provider. Its helpers
+share the same output as the registered recipes. For a custom builder, pass
+`context.output()` to its save method during the callback.
+
+```java
+private static void extraRecipes(RecipeGenerationContext context) {
+    context.provider().twoByTwoPacker(
+        RecipeCategory.BUILDING_BLOCKS, ModBlocks.GLOWING_BLOCK, ModItems.RAW_SAPPHIRE
+    );
+}
+```
+
+| Callback | Parameters and operations |
+| --- | --- |
+| `langProvider(language, callback)` | Fabric's registry lookup and `TranslationBuilder` |
+| `tagProvider(registry, callback)` | `TagGenerationContext<T>` exposes `registryLookup()`, `key(value)` and a native `TagAppender<T>` via `tag(tagKey)` |
+| `recipesProvider(callback)` | `RecipeGenerationContext` exposes `provider()`, `holderGetter(...)`, `registryLookup()` and `output()` |
+| `modelsProvider(callback)` | Register `blocks(generator -> ...)` and `items(generator -> ...)` on the same model provider |
+| `lootTablesProvider(callback)` | The native `BlockLootSubProvider` with helpers such as `dropSelf(block)` and `add(block, builder)` |
+| `villagerTradesProvider(callback)` | `VillagerTradeGenerationContext` accepts `addTrade`, `addTradeSet` and `addLevel` |
+
+Use `addTrade(tag, key, trade)` to extend an existing level. `addLevel` generates
+a new level's data. The profession must reference that trade set to use it in
+game. An explicit `tagProvider(Registries.VILLAGER_TRADE, ...)` shares the trade
+tag provider. Duplicate translation keys, recipe IDs, trade IDs or trade-set IDs
+fail generation, so give each new entry a distinct key.
+
+See [the runnable example](pcmc-dev-lib-test/src/main/java/io/github/piscescup/fabricmc/TestDataGen.java)
+for a native 2×2 recipe and a trade added to an existing profession.
+
+Use native callbacks for special cases without adding another model or loot
+provider. Give each model, item definition, blockstate and loot table one owner.
+
+```java
+DataGeneratorCollectors.of(ExampleMod.MOD_ID)
+    .modelsProvider(models -> models
+        .blocks(blocks -> blocks.createDoor(ModBlocks.WORKSHOP_DOOR))
+        .items(items -> items.generateFlatItem(ModItems.HAMMER, ModelTemplates.FLAT_HANDHELD_ITEM)))
+    .lootTablesProvider(loot -> loot.add(ModBlocks.WORKSHOP_DOOR, loot::createDoorTable));
+```
+
+### 5. Validate the generated pack
+
+`validate(ValidationMode.NONE)` is the default. `WARN` logs additional problems
+and `STRICT` fails generation. Minecraft and Fabric checks still apply in every
+mode, including duplicate definitions and any separate Fabric strict flag.
+
+- Check for collected languages, tag registries, recipes, models and block drops with no selected provider.
+- Compare translation keys across selected languages after callbacks. Detect tag cycles within each generated registry, including optional references.
+- With `modelsProvider()`, check for missing item definitions, blockstates, profession textures and local model or sprite references in generated files.
+- With `lootTablesProvider()`, check each local block with a local loot table ID.
+
+The sapphire, wand, block and profession examples above use these files under
+`src/main/resources/assets/examplemod/textures/` when enabled together.
+
+```text
+item/raw_sapphire.png
+item/magic_wand.png
+block/sapphire_block.png
+block/glowing_block.png
+entity/villager/profession/gem_trader.png
+```
+
+Checks use this run's output and files packaged in the mod's resource roots.
+They skip foreign namespaces and old files in the generated output directory.
+Use `.externalResource("assets/examplemod/models/item/handmade.json")` for
+an exact path supplied separately. Each checked provider validates its own
+batch before writing. Earlier providers can already have written files.
+
+### 6. Run data generation
 
 ```shell
 ./gradlew runDatagen
@@ -552,6 +824,12 @@ In this repository, the example/test mod can be generated with:
 ```shell
 ./gradlew :pcmc-dev-lib-test:runDatagen
 ```
+
+If a run fails after some providers have written files, the previous
+`.cache` can disagree with the output on disk. After correcting the error,
+move the generated output directory aside and rerun data generation into
+an empty directory. Compare the results before discarding the backup.
+
 ## Utils
 
 ### Identifier path utilities
@@ -619,6 +897,9 @@ Run the example/test client:
 | Block and block-item registration  | Available |
 |   Creative mode tab registration   | Available |
 |      Language data generation      | Available |
+|     Item and block model generation | Available |
+|      Block loot table generation    | Available |
+|      Data generation validation     | Available |
 |       Recipe data generation       | Available |
 |          POI registration          | Available |
 | Villager profession and trade APIs | Available |

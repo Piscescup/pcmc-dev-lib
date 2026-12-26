@@ -1,5 +1,5 @@
 dependencies {
-    api(project(":pcmc-dev-lib-api"))
+    api(project(":pcmc-dev-lib-core"))
 
     testImplementation(
         platform("org.junit:junit-bom:6.0.0")
@@ -13,5 +13,7 @@ dependencies {
 }
 
 tasks.test {
+    // Minecraft writes logs relative to the test process's working directory.
+    workingDir(layout.buildDirectory)
     useJUnitPlatform()
 }

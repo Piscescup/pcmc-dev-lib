@@ -1,0 +1,10 @@
+{
+  "block.pcmc-dev-lib-test.custom_block": "自定义方块",
+  "block.pcmc-dev-lib-test.test_block1": "测试方块 1",
+  "entity.pcmc-dev-lib-test.villager.test_trader": "测试商人",
+  "gui.pcmc-dev-lib-test.title": "交易站",
+  "item.pcmc-dev-lib-test.custom_item": "自定义物品",
+  "item.pcmc-dev-lib-test.item1": "测试物品 1",
+  "itemGroup.pcmc-dev-lib-test.test_itemgroup": "测试物品组 1",
+  "tooltip.pcmc-dev-lib-test.trade": "与村民交易"
+}

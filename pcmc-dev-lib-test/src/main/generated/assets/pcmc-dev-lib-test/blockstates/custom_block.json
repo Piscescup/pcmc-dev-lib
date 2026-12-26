@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "pcmc-dev-lib-test:block/custom_block"
+    }
+  }
+}

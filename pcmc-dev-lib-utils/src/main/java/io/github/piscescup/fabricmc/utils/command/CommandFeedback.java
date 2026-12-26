@@ -1,7 +1,7 @@
 package io.github.piscescup.fabricmc.utils.command;
 
 import com.mojang.brigadier.context.CommandContext;
-import io.github.piscescup.util.validation.NullCheck;
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.network.chat.Component;
 import org.jetbrains.annotations.NotNull;
@@ -28,7 +28,7 @@ public final class CommandFeedback {
         final @NotNull CommandContext<CommandSourceStack> context,
         final Component message
     ) {
-        NullCheck.requireNonNull(context, "context");
+        NullValidation.requireNonNull(context, "context");
         context.getSource().sendSuccess(() -> message, true);
     }
 
@@ -44,7 +44,7 @@ public final class CommandFeedback {
         final @NotNull CommandContext<CommandSourceStack> context,
         final Component message
     ) {
-        NullCheck.requireNonNull(context, "context");
+        NullValidation.requireNonNull(context, "context");
         context.getSource().sendSuccess(() -> message, false);
     }
 
@@ -63,7 +63,7 @@ public final class CommandFeedback {
         final String key,
         final Object... args
     ) {
-        NullCheck.requireNonNull(context, "context");
+        NullValidation.requireNonNull(context, "context");
         context.getSource().sendSuccess(
             () -> Component.translatable(key, args), true
         );
@@ -84,7 +84,7 @@ public final class CommandFeedback {
         final String key,
         final Object... args
     ) {
-        NullCheck.requireNonNull(context, "context");
+        NullValidation.requireNonNull(context, "context");
         context.getSource().sendSuccess(
             () -> Component.translatable(key, args), false
         );
@@ -104,7 +104,7 @@ public final class CommandFeedback {
         final String key,
         final Object... args
     ) {
-        NullCheck.requireNonNull(context, "context");
+        NullValidation.requireNonNull(context, "context");
         context.getSource().sendFailure(
             Component.translatable(key, args)
         );
@@ -124,7 +124,7 @@ public final class CommandFeedback {
         final String key,
         final Object... args
     ) {
-        NullCheck.requireNonNull(context, "context");
+        NullValidation.requireNonNull(context, "context");
         context.getSource().sendSystemMessage(
             Component.translatable(key, args)
         );

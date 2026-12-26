@@ -1,3 +1,17 @@
 // 26.2	-999999999-01-01T00:00:00	PCMC Develop Lib Test/PC MC Develop Lib Recipe Generator
-729c268b677f60cfd334fe57d3366d2a20561bf8 data/pcmc-dev-lib-test/advancement/recipes/misc/test_item1.json
+a8a0cd83dd69bb1a0739160e641b7e7e3601b4a2 data/pcmc-dev-lib-test/advancement/recipes/building_blocks/custom_block.json
+e5c2dd114a01ec960af8720f3cbbf50fceed6323 data/pcmc-dev-lib-test/advancement/recipes/building_blocks/test_block1.json
+16c6c190d27e580073f5d0d777dc1748ae017bf7 data/pcmc-dev-lib-test/advancement/recipes/food/item1_from_smoking.json
+5830562c727f3318938b55c57ebcc90d45c8331e data/pcmc-dev-lib-test/advancement/recipes/misc/charcoal_from_campfire.json
+3f4b7580dde2b5c91d850de5971b796bebe7dac8 data/pcmc-dev-lib-test/advancement/recipes/misc/custom_item_from_blasting.json
+4a07b9dd58a290ed5fc2d51d928a5367e6f4ad7f data/pcmc-dev-lib-test/advancement/recipes/misc/custom_item_from_smelting.json
+8b4e5a4b9feaae47c3cd942e24270f29638a93cf data/pcmc-dev-lib-test/advancement/recipes/misc/item1_from_stonecutting.json
+c6fe2dde1a1ec1b9dd41a53f1135acaa42225bee data/pcmc-dev-lib-test/advancement/recipes/misc/test_item1.json
+7d24ba0ba57f76510dbcf90bda538a0b5dc0d9bf data/pcmc-dev-lib-test/recipe/charcoal_from_campfire.json
+fb5761a9a7c703922d79e61c34878cc16e7a5aea data/pcmc-dev-lib-test/recipe/custom_block.json
+9776e552aca0ef7a7acef021ea640e5dbdcc387e data/pcmc-dev-lib-test/recipe/custom_item_from_blasting.json
+12e96b01ed5a91593819b3f82469c8f3dfd4eb2e data/pcmc-dev-lib-test/recipe/custom_item_from_smelting.json
+c15e6c9002e5b854050bddfa56cbd8c92e701725 data/pcmc-dev-lib-test/recipe/item1_from_smoking.json
+aca1b13c48f94ad32e436862db4af52a2bfef0d1 data/pcmc-dev-lib-test/recipe/item1_from_stonecutting.json
+1dbd4ae2c4ae82fd8ce2b43c648c63527bf26f59 data/pcmc-dev-lib-test/recipe/test_block1.json
 a46a1c8560ff2acf116a6ff4997638ad966f9258 data/pcmc-dev-lib-test/recipe/test_item1.json

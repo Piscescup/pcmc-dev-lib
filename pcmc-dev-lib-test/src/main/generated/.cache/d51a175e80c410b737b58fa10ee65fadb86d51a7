@@ -1,0 +1,11 @@
+// 26.2	-999999999-01-01T00:00:00	PCMC Develop Lib Test/Model Definitions
+64990251c0f13743805df6265cebf2b1a47ba22f assets/pcmc-dev-lib-test/blockstates/custom_block.json
+4cf6901c51a6460aa6c301048353ee370fd70d25 assets/pcmc-dev-lib-test/blockstates/test_block1.json
+7abae14b243783dd20252aadb136f1fa5d062e0f assets/pcmc-dev-lib-test/items/custom_block.json
+71b2d100ce13a170b0edce0c0c19c6e5c1d311fc assets/pcmc-dev-lib-test/items/custom_item.json
+ed6184630fddde032c092601e396f56b7d5c694f assets/pcmc-dev-lib-test/items/item1.json
+9b0651e09508d7c664dd77ba1eaa10d11814ff20 assets/pcmc-dev-lib-test/items/test_block1.json
+5937cbaa61cea3752e26f0108c82a09db93491dc assets/pcmc-dev-lib-test/models/block/custom_block.json
+3f81162f4da494e216a8984970e1f6de3fbe41f6 assets/pcmc-dev-lib-test/models/block/test_block1.json
+b39fb0e253904ce754588e8970781fe8199d96f5 assets/pcmc-dev-lib-test/models/item/custom_item.json
+6cff37c90954f2b137861bd302ea408c6e50ffe7 assets/pcmc-dev-lib-test/models/item/item1.json

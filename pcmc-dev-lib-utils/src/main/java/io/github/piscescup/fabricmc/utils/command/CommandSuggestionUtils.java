@@ -2,7 +2,7 @@ package io.github.piscescup.fabricmc.utils.command;
 
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
-import io.github.piscescup.util.validation.NullCheck;
+import io.github.piscescup.pcommon.lang.validation.NullValidation;
 import org.jetbrains.annotations.NotNull;
 
 import java.util.Arrays;
@@ -23,7 +23,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final byte num
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         builder.suggest(String.valueOf(num));
 
@@ -34,7 +34,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final short num
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         builder.suggest(String.valueOf(num));
 
@@ -45,7 +45,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final int num
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         builder.suggest(String.valueOf(num));
 
@@ -56,7 +56,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final long num
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         builder.suggest(String.valueOf(num));
 
@@ -67,7 +67,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final char num
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         builder.suggest(String.valueOf(num));
 
@@ -78,7 +78,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final float num
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         builder.suggest(String.valueOf(num));
 
@@ -89,7 +89,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final double num
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         builder.suggest(String.valueOf(num));
 
@@ -100,7 +100,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final boolean b
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         builder.suggest(String.valueOf(b));
 
@@ -111,7 +111,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final T b
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         builder.suggest(String.valueOf(b));
 
@@ -122,7 +122,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final T b
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         builder.suggest(b.toSuggestionString());
 
@@ -133,8 +133,8 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final @NotNull Class<E> clazz
     ) {
-        NullCheck.requireNonNull(builder, "builder");
-        NullCheck.requireNonNull(clazz, "clazz");
+        NullValidation.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(clazz, "clazz");
 
         Arrays.stream(clazz.getEnumConstants())
             .map(Enum::name)
@@ -148,8 +148,8 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final @NotNull Class<E> clazz
     ) {
-        NullCheck.requireNonNull(builder, "builder");
-        NullCheck.requireNonNull(clazz, "clazz");
+        NullValidation.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(clazz, "clazz");
 
         Arrays.stream(clazz.getEnumConstants())
             .map(CommandSuggestible::toSuggestionString)
@@ -161,8 +161,8 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final @NotNull Iterable<T> iterable
     ) {
-        NullCheck.requireNonNull(builder, "builder");
-        NullCheck.requireNonNull(iterable, "iterable");
+        NullValidation.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(iterable, "iterable");
 
         iterable.forEach(t -> builder.suggest(t.toString()));
         return builder.buildFuture();
@@ -172,8 +172,8 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final @NotNull Iterable<T> iterable
     ) {
-        NullCheck.requireNonNull(builder, "builder");
-        NullCheck.requireNonNull(iterable, "iterable");
+        NullValidation.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(iterable, "iterable");
 
         iterable.forEach(t -> builder.suggest(t.toSuggestionString()));
         return builder.buildFuture();
@@ -183,7 +183,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final byte @NotNull [] array
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         for (var b : array) {
             suggestionFrom(builder, b);
@@ -196,7 +196,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final short @NotNull [] array
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         for (var b : array) {
             suggestionFrom(builder, b);
@@ -209,7 +209,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final int @NotNull [] array
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         for (var b : array) {
             suggestionFrom(builder, b);
@@ -222,7 +222,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final long @NotNull [] array
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         for (var b : array) {
             suggestionFrom(builder, b);
@@ -235,7 +235,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final char @NotNull [] array
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         for (var b : array) {
             suggestionFrom(builder, b);
@@ -248,7 +248,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final float @NotNull [] array
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         for (var b : array) {
             suggestionFrom(builder, b);
@@ -261,7 +261,7 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final double @NotNull [] array
     ) {
-        NullCheck.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(builder, "builder");
 
         for (var b : array) {
             suggestionFrom(builder, b);
@@ -274,8 +274,8 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final @NotNull T[] array
     ) {
-        NullCheck.requireNonNull(builder, "builder");
-        NullCheck.requireAllNonNull(array, "array");
+        NullValidation.requireNonNull(builder, "builder");
+        NullValidation.requireAllNonNull(array, "array");
 
         Arrays.stream(array)
             .map(Object::toString)
@@ -288,8 +288,8 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final @NotNull T[] array
     ) {
-        NullCheck.requireNonNull(builder, "builder");
-        NullCheck.requireAllNonNull(array, "array");
+        NullValidation.requireNonNull(builder, "builder");
+        NullValidation.requireAllNonNull(array, "array");
 
         Arrays.stream(array)
             .map(CommandSuggestible::toSuggestionString)
@@ -302,8 +302,8 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final byte... nums
     ) {
-        NullCheck.requireNonNull(builder, "builder");
-        NullCheck.requireNonNull(nums, "nums");
+        NullValidation.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(nums, "nums");
         return suggestionFromArray(builder, nums);
     }
 
@@ -311,8 +311,8 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final short ... nums
     ) {
-        NullCheck.requireNonNull(builder, "builder");
-        NullCheck.requireNonNull(nums, "nums");
+        NullValidation.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(nums, "nums");
         return suggestionFromArray(builder, nums);
     }
 
@@ -320,8 +320,8 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final int ... nums
     ) {
-        NullCheck.requireNonNull(builder, "builder");
-        NullCheck.requireNonNull(nums, "nums");
+        NullValidation.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(nums, "nums");
         return suggestionFromArray(builder, nums);
     }
 
@@ -329,8 +329,8 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final long ... nums
     ) {
-        NullCheck.requireNonNull(builder, "builder");
-        NullCheck.requireNonNull(nums, "nums");
+        NullValidation.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(nums, "nums");
         return suggestionFromArray(builder, nums);
     }
 
@@ -338,8 +338,8 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final char ... nums
     ) {
-        NullCheck.requireNonNull(builder, "builder");
-        NullCheck.requireNonNull(nums, "nums");
+        NullValidation.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(nums, "nums");
         return suggestionFromArray(builder, nums);
     }
 
@@ -347,8 +347,8 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final float ... nums
     ) {
-        NullCheck.requireNonNull(builder, "builder");
-        NullCheck.requireNonNull(nums, "nums");
+        NullValidation.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(nums, "nums");
         return suggestionFromArray(builder, nums);
     }
 
@@ -356,8 +356,8 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final double ... nums
     ) {
-        NullCheck.requireNonNull(builder, "builder");
-        NullCheck.requireNonNull(nums, "nums");
+        NullValidation.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(nums, "nums");
         return suggestionFromArray(builder, nums);
     }
 
@@ -366,8 +366,8 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final T ... nums
     ) {
-        NullCheck.requireNonNull(builder, "builder");
-        NullCheck.requireNonNull(nums, "nums");
+        NullValidation.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(nums, "nums");
         return suggestionFromArray(builder, nums);
     }
 
@@ -376,8 +376,8 @@ public final class CommandSuggestionUtils {
         final @NotNull SuggestionsBuilder builder,
         final T ... nums
     ) {
-        NullCheck.requireNonNull(builder, "builder");
-        NullCheck.requireNonNull(nums, "nums");
+        NullValidation.requireNonNull(builder, "builder");
+        NullValidation.requireNonNull(nums, "nums");
         return customSuggestionFromArray(builder, nums);
     }
     

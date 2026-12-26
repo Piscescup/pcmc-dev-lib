@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:blasting",
+  "experience": 0.1,
+  "ingredient": "pcmc-dev-lib-test:item1",
+  "result": {
+    "id": "pcmc-dev-lib-test:custom_item"
+  }
+}

@@ -1,6 +1,6 @@
 package io.github.piscescup.fabricmc.testtags;
 
-import io.github.piscescup.fabricmc.impl.registers.tag.TagKeyRegisterFactory;
+import io.github.piscescup.fabricmc.api.tag.TagKeyRegisterFactory;
 import io.github.piscescup.fabricmc.testitems.TestItems;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;

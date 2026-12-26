@@ -19,8 +19,7 @@ pluginManagement {
 rootProject.name = "pcmc-dev-lib"
 
 include(
-    "pcmc-dev-lib-api",
-    "pcmc-dev-lib-impl",
+    "pcmc-dev-lib-core",
     "pcmc-dev-lib-datagen",
     "pcmc-dev-lib-utils",
     "pcmc-dev-lib-test"

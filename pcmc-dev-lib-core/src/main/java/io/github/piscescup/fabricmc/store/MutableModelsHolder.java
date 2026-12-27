@@ -5,6 +5,9 @@ import io.github.piscescup.fabricmc.api.model.ItemModelSpec;
 import io.github.piscescup.fabricmc.store.model.ReadableModelsHolder;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.Property;
 
@@ -32,6 +35,13 @@ final class MutableModelsHolder implements ReadableModelsHolder {
             requireProperty(block, cube.property());
         } else if (spec instanceof BlockModelSpec.Column column && column.rotated()) {
             requireProperty(block, BlockStateProperties.AXIS);
+        } else if (spec instanceof BlockModelSpec.FamilyMember member) {
+            if (block == member.base()) {
+                throw new IllegalArgumentException("A family member cannot be its own base: " + block);
+            }
+            if (!(block instanceof SlabBlock || block instanceof StairBlock || block instanceof WallBlock)) {
+                throw new IllegalArgumentException("Expected a slab, stairs or wall for a family model, got " + block);
+            }
         }
         if (blocks.putIfAbsent(block, spec) != null) {
             throw new IllegalStateException("Duplicate block model for " + block);

@@ -23,6 +23,7 @@ public class TestCreativeModeTabs {
         .iconFromItem(() -> TestItems.CUSTOM_ITEM)
         .addItems(TestItems.CUSTOM_ITEM, TestItems.ITEM1)
         .add(TestBlocks.TEST_BLOCK1)
+        .addItems(TestBlocks.TEST_FAMILY.variantItems())
         .add(TestBlocks.CUSTOM_BLOCK)
         .addItems(Items.IRON_INGOT, Items.GOLD_INGOT)
         .register()

@@ -1,6 +1,8 @@
 package io.github.piscescup.fabricmc.testblocks;
 
+import io.github.piscescup.fabricmc.api.block.BlockFamilyMetadata;
 import io.github.piscescup.fabricmc.api.block.BlockRegisterFactory;
+import io.github.piscescup.fabricmc.api.block.FamilyData;
 import io.github.piscescup.fabricmc.api.loot.LootTables;
 import io.github.piscescup.fabricmc.api.model.BlockModels;
 import io.github.piscescup.fabricmc.constants.MCLanguage;
@@ -36,6 +38,17 @@ public class TestBlocks {
         .translate(MCLanguage.ZH_CN, "测试方块 1")
         .model(BlockModels.cubeAll())
         .loot(LootTables.dropSelf())
+        .get();
+
+    public static final BlockFamilyMetadata<Block> TEST_FAMILY = BLOCKS.family(TEST_BLOCK1)
+        .slab()
+        .stairs(options -> options.itemPath("test_block1_stairs_item").blockProperties(p -> p.strength(2.5F)))
+        .wall()
+        .register()
+        .onSlab(slab -> slab.translate(MCLanguage.EN_US, "Test Block Slab").translate(MCLanguage.ZH_CN, "测试方块台阶"))
+        .onStairs(stairs -> stairs.translate(MCLanguage.EN_US, "Test Block Stairs").translate(MCLanguage.ZH_CN, "测试方块楼梯"))
+        .onWall(wall -> wall.translate(MCLanguage.EN_US, "Test Block Wall").translate(MCLanguage.ZH_CN, "测试方块墙"))
+        .generate(FamilyData.STONE.with(FamilyData.Rule.SHAPE_TAGS))
         .get();
 
     public static final CustomBlock CUSTOM_BLOCK = BLOCKS.path("custom_block", CustomBlock::new)

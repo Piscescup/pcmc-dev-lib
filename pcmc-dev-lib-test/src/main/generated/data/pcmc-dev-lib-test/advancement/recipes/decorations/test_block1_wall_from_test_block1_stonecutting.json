@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_test_block1": {
+      "conditions": {
+        "items": [
+          {
+            "items": "pcmc-dev-lib-test:test_block1"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "pcmc-dev-lib-test:test_block1_wall_from_test_block1_stonecutting"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_test_block1"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "pcmc-dev-lib-test:test_block1_wall_from_test_block1_stonecutting"
+    ]
+  }
+}

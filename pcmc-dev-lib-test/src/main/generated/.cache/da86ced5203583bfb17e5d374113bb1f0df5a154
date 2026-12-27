@@ -1,3 +1,6 @@
 // 26.2	-999999999-01-01T00:00:00	PCMC Develop Lib Test/Block Loot Tables
 cd6d0d6d9f03eb14f12d82f69e806f5d30a14568 data/pcmc-dev-lib-test/loot_table/blocks/custom_block.json
 8092994f368eae6261448b584c5915302f699754 data/pcmc-dev-lib-test/loot_table/blocks/test_block1.json
+c5123120956ac20d5a9902a92757839c5b8ef1ab data/pcmc-dev-lib-test/loot_table/blocks/test_block1_slab.json
+834c54f5570f449664d1c436c268a3a087eabc48 data/pcmc-dev-lib-test/loot_table/blocks/test_block1_stairs.json
+0000a3a58bcf47cb29ccfc98cfc755e7a82376e5 data/pcmc-dev-lib-test/loot_table/blocks/test_block1_wall.json

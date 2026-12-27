@@ -22,6 +22,7 @@ for Minecraft 26.2.
 
 - Items and custom item subclasses
 - Blocks, custom block subclasses, and their block items
+- Block families with slabs, stairs, walls and composable data presets
 - Item and block models, client item definitions and blockstates
 - Block loot tables
 - Creative mode tabs
@@ -241,6 +242,58 @@ IDs, use `path(blockId, itemId)` or
 If you retain the `BlockPostRegistrable` returned by `register()`, use
 `blockItem()` and `blockItemId()` to access the matching item and its ID.
 
+### Block families
+
+Start with an already registered base. Each selected shape adds one block and
+one item in the factory's namespace. This example uses the sapphire block above.
+
+```java
+import io.github.piscescup.fabricmc.api.block.BlockFamilyMetadata;
+import io.github.piscescup.fabricmc.api.block.FamilyData;
+
+public static final BlockFamilyMetadata<Block> SAPPHIRE =
+    BLOCKS.family("sapphire", SAPPHIRE_BLOCK)
+        .slab()
+        .stairs(options -> options.blockProperties(p -> p.strength(2.5F)))
+        .wall()
+        .register()
+        .onSlab(slab -> slab.translate(MCLanguage.EN_US, "Sapphire Slab"))
+        .generate(FamilyData.STONE.with(FamilyData.Rule.SHAPE_TAGS))
+        .get();
+```
+
+`family(base)` uses the base path as the stem. The explicit stem above creates
+`sapphire_slab`, `sapphire_stairs` and `sapphire_wall`. Each shape accepts
+`path(...)`, `itemPath(...)`, `blockProperties(...)` and `blockItemProperties(...)`.
+The item path follows the block path unless overridden. All selected IDs are
+checked before the first registry write. A failed constructor can leave earlier
+entries registered, so a batch can only be submitted once.
+
+`SAPPHIRE.slab()`, `stairs()` and `wall()` return the concrete blocks. Accessing
+an omitted shape throws `IllegalStateException` with the missing selection.
+`variantBlocks()` and `variantItems()` return read-only lists in selection order,
+excluding the base. Use them with `addEntries(...)` on a tag or `addItems(...)`
+on a creative tab. The base and its data remain unchanged.
+
+| Preset | Models and drops | Crafting | Stonecutting |
+| --- | --- | --- | --- |
+| `DECORATION` | Yes | No | No |
+| `WOOD` | Yes | Yes | No |
+| `STONE` | Yes | Yes | Yes |
+| `CUT_ONLY` | Yes | No | Yes |
+
+Skip `generate(...)` for registration alone. For custom data, call it once with
+`FamilyData.of(...)` or extend a preset with `with(...)`. Both accept rules from
+`FamilyData.Rule`. `SHAPE_TAGS` opts into the vanilla slab, stairs and wall block
+tags, including `BlockTags.WALLS` for wall connections. Mining tags stay separate.
+Enable the corresponding [data providers](#3-select-the-providers) for each rule.
+
+Models reuse the base's single texture, including a `cubeAll()` override.
+For hand-made or multi-texture models, omit `MODELS` and provide the models
+separately. Recipe rules require an item for the base. See the
+[test mod](pcmc-dev-lib-test/src/main/java/io/github/piscescup/fabricmc/testblocks/TestBlocks.java)
+and [Chinese guide](docs/block-family.zh-CN.md) for complete examples.
+
 ### Models and block drops
 
 Declare models and block loot after `register()`. These declarations retain
@@ -277,6 +330,7 @@ This uses the actual item ID even when the two registration paths differ.
 | `ItemModels.generated()`, `handheld()`, `handheldRod()` | One sprite at `item/<path>` using the chosen item template |
 | `ItemModels.layered("base", "overlay")` | Two or three sprites in layer order |
 | `BlockModels.cubeAll()` | One sprite at `block/<path>` on all six faces |
+| `BlockModels.familyMember(base)` | A slab, stairs or wall reusing a single-texture base |
 | `BlockModels.cubeBottomTop()` | Sprites ending in `_bottom`, `_top` and `_side` |
 | `BlockModels.column()`, `rotatedPillar()` | Side and end sprites ending in `_side` and `_top`. The rotated form requires `AXIS` |
 | `BlockModels.cross()` | Untinted cross with a flat inventory model using the same sprite |

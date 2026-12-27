@@ -23,6 +23,9 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.SlabBlock;
+import net.minecraft.world.level.block.StairBlock;
+import net.minecraft.world.level.block.WallBlock;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -97,9 +100,12 @@ public final class ModelsGenerator extends FabricModelProvider {
         Item item = models.blockItem(block);
         boolean defaultItem = !models.itemModels().containsKey(item);
         switch (spec) {
-            case BlockModelSpec.CubeAll(var texture) -> g.createTrivialBlock(block, TexturedModel.CUBE.updateTexture(
-                map -> texture.ifPresent(t -> map.put(TextureSlot.ALL, new Material(t.resolve(id, "block"))))
-            ));
+            case BlockModelSpec.CubeAll cube ->
+                g.createTrivialBlock(block, b -> TexturedModel.createAllSame(cubeTexture(b, cube)));
+            case BlockModelSpec.FamilyMember(var base) -> {
+                generateFamilyMember(g, block, base, item, defaultItem);
+                return;
+            }
             case BlockModelSpec.CubeBottomTop(var bottom, var top, var side) ->
                 g.createTrivialBlock(block, TexturedModel.CUBE_TOP_BOTTOM.updateTexture(map -> {
                     bottom.ifPresent(t -> map.put(TextureSlot.BOTTOM, new Material(t.resolve(id, "block"))));
@@ -140,6 +146,54 @@ public final class ModelsGenerator extends FabricModelProvider {
         // factory can instead produce a plain Item, for which there is no such fallback.
         if (defaultItem && !(item instanceof BlockItem)) {
             g.registerSimpleItemModel(item, ModelLocationUtils.getModelLocation(block));
+        }
+    }
+
+    private static Material cubeTexture(Block block, BlockModelSpec.CubeAll cube) {
+        return cube.texture().map(t -> new Material(t.resolve(BuiltInRegistries.BLOCK.getKey(block), "block")))
+            .orElseGet(() -> TextureMapping.getBlockTexture(block));
+    }
+
+    private void generateFamilyMember(BlockModelGenerators g, Block block, Block base, Item item, boolean defaultItem) {
+        // g.family(base) would also emit the base model and blockstate. Only reference them here.
+        var baseSpec = models.blockModels().get(base);
+        var mapping = switch (baseSpec) {
+            case BlockModelSpec.CubeAll cube -> TextureMapping.cube(cubeTexture(base, cube));
+            case BlockModelSpec.Existing _ -> TextureMapping.cube(base);
+            case null -> TextureMapping.cube(base);
+            default -> throw new IllegalArgumentException("Family model for " + block
+                + " needs a single texture from " + base + ". Use BlockModels.cubeAll() or supply custom models.");
+        };
+        switch (block) {
+            case SlabBlock slab -> {
+                var bottom = ModelTemplates.SLAB_BOTTOM.create(slab, mapping, g.modelOutput);
+                var top = ModelTemplates.SLAB_TOP.create(slab, mapping, g.modelOutput);
+                var full = baseSpec instanceof BlockModelSpec.Existing(var model)
+                    ? model : ModelLocationUtils.getModelLocation(base);
+                g.blockStateOutput.accept(BlockModelGenerators.createSlab(slab,
+                    plainVariant(bottom), plainVariant(top), plainVariant(full)));
+                if (defaultItem) g.registerSimpleItemModel(item, bottom);
+            }
+            case StairBlock stairs -> {
+                var inner = ModelTemplates.STAIRS_INNER.create(stairs, mapping, g.modelOutput);
+                var straight = ModelTemplates.STAIRS_STRAIGHT.create(stairs, mapping, g.modelOutput);
+                var outer = ModelTemplates.STAIRS_OUTER.create(stairs, mapping, g.modelOutput);
+                g.blockStateOutput.accept(BlockModelGenerators.createStairs(stairs,
+                    plainVariant(inner), plainVariant(straight), plainVariant(outer)));
+                if (defaultItem) g.registerSimpleItemModel(item, straight);
+            }
+            case WallBlock wall -> {
+                var post = ModelTemplates.WALL_POST.create(wall, mapping, g.modelOutput);
+                var low = ModelTemplates.WALL_LOW_SIDE.create(wall, mapping, g.modelOutput);
+                var high = ModelTemplates.WALL_TALL_SIDE.create(wall, mapping, g.modelOutput);
+                g.blockStateOutput.accept(BlockModelGenerators.createWall(wall,
+                    plainVariant(post), plainVariant(low), plainVariant(high)));
+                if (defaultItem) {
+                    var inventory = ModelTemplates.WALL_INVENTORY.create(wall, mapping, g.modelOutput);
+                    g.registerSimpleItemModel(item, inventory);
+                }
+            }
+            default -> throw new IllegalArgumentException("Expected a slab, stairs or wall for a family model, got " + block);
         }
     }
 }

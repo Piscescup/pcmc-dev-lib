@@ -1,6 +1,7 @@
 package io.github.piscescup.fabricmc.api.model;
 
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
 
 import java.util.Objects;
@@ -21,6 +22,21 @@ public sealed interface BlockModelSpec {
 
         public CubeAll texture(Identifier id) {
             return texture(id.toString());
+        }
+    }
+
+    /**
+     * A slab, stairs or wall sharing a base block's single sprite. A double slab
+     * references the base model. This declaration never generates the base itself.
+     * @param base registered source block
+     */
+    record FamilyMember(Block base) implements BlockModelSpec {
+        /**
+         * Creates a variant model declaration.
+         * @param base registered source block
+         */
+        public FamilyMember {
+            Objects.requireNonNull(base, "base");
         }
     }
 

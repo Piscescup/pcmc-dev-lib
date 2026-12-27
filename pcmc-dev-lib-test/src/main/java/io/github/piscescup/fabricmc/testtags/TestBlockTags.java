@@ -21,11 +21,13 @@ public class TestBlockTags {
 
     public static final TagKey<Block> VANILLA_NEEDS_IRON_TOOL = BLOCK_TAG_KEYS.extend(BlockTags.NEEDS_IRON_TOOL)
         .addEntries(TestBlocks.CUSTOM_BLOCK, TestBlocks.TEST_BLOCK1)
+        .addEntries(TestBlocks.TEST_FAMILY.variantBlocks())
         .register()
         .get();
 
     public static final TagKey<Block> VANILLA_MINEABLE_WITH_PICKAXE = BLOCK_TAG_KEYS.extend(BlockTags.MINEABLE_WITH_PICKAXE)
-        .addEntries(TestBlocks.CUSTOM_BLOCK,TestBlocks.TEST_BLOCK1)
+        .addEntries(TestBlocks.CUSTOM_BLOCK, TestBlocks.TEST_BLOCK1)
+        .addEntries(TestBlocks.TEST_FAMILY.variantBlocks())
         .register()
         .get();
 

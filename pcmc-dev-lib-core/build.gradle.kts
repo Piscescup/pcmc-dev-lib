@@ -8,5 +8,7 @@ dependencies {
 }
 
 tasks.test {
+    // Keep logs from Minecraft bootstrap out of the module's source tree.
+    workingDir(layout.buildDirectory)
     useJUnitPlatform()
 }

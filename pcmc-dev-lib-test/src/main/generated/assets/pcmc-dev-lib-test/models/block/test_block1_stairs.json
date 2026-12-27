@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/stairs",
+  "textures": {
+    "bottom": "pcmc-dev-lib-test:block/test_block1",
+    "side": "pcmc-dev-lib-test:block/test_block1",
+    "top": "pcmc-dev-lib-test:block/test_block1"
+  }
+}

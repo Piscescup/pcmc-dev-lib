@@ -47,6 +47,7 @@ import java.util.function.Function;
  * @since 1.0.0
  * @see BlockPreRegistrable
  * @see BlockPostRegistrable
+ * @see BlockFamilyPreRegistrable
  */
 public final class BlockRegisterFactory extends RegisterFactory<Block> {
 
@@ -102,6 +103,36 @@ public final class BlockRegisterFactory extends RegisterFactory<Block> {
     @NotNull
     public BlockPreRegistrable<Block> path(@NotNull Identifier blockId, @NotNull Identifier itemId) {
         return path(blockId, itemId, Block::new);
+    }
+
+    /**
+     * Starts a family using the path of an existing base block. The factory
+     * owns the new variants even when the base belongs to another namespace.
+     *
+     * @param base already registered block, left unchanged
+     * @param <B> concrete type of the base
+     * @return a new family declaration
+     * @throws IllegalArgumentException if the base is unregistered
+     */
+    @Contract("_ -> new")
+    public <B extends Block> @NotNull BlockFamilyPreRegistrable<B> family(@NotNull B base) {
+        return new BlockFamilyRegister<>(this, null, base);
+    }
+
+    /**
+     * Starts a family with an explicit path stem. For example,
+     * {@code family("marble_brick", MARBLE_BRICKS).slab()} selects
+     * {@code marble_brick_slab} in this factory's namespace.
+     *
+     * @param stem shared path without a namespace or variant suffix
+     * @param base already registered block, left unchanged
+     * @param <B> concrete type of the base
+     * @return a new family declaration
+     * @throws IllegalArgumentException if the base is unregistered or the stem is empty
+     */
+    @Contract("_, _ -> new")
+    public <B extends Block> @NotNull BlockFamilyPreRegistrable<B> family(@NotNull String stem, @NotNull B base) {
+        return new BlockFamilyRegister<>(this, NullValidation.requireNonNull(stem, "stem"), base);
     }
 
     /**

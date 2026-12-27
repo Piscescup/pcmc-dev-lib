@@ -1,3 +1,6 @@
 // 26.2	-999999999-01-01T00:00:00	PCMC Develop Lib Test/Tags for minecraft:block
-8bfa35241535fd4d1162c95dee504b8a9b5471b9 data/minecraft/tags/block/mineable/pickaxe.json
-8bfa35241535fd4d1162c95dee504b8a9b5471b9 data/minecraft/tags/block/needs_iron_tool.json
+564cf4c7a4fefa0350ba67926326c6e411602ac6 data/minecraft/tags/block/mineable/pickaxe.json
+564cf4c7a4fefa0350ba67926326c6e411602ac6 data/minecraft/tags/block/needs_iron_tool.json
+19eb88fabbb4baa12a4c62df276707cb921abf50 data/minecraft/tags/block/slabs.json
+9a3db52e0789685e4ae6b47932893c0b439e88f8 data/minecraft/tags/block/stairs.json
+6a5f9b87b03a0a6fd75f955d31aff4d917c8df7c data/minecraft/tags/block/walls.json

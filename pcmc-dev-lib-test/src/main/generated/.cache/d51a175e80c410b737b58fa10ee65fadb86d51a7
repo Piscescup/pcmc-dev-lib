@@ -1,11 +1,26 @@
 // 26.2	-999999999-01-01T00:00:00	PCMC Develop Lib Test/Model Definitions
 64990251c0f13743805df6265cebf2b1a47ba22f assets/pcmc-dev-lib-test/blockstates/custom_block.json
 4cf6901c51a6460aa6c301048353ee370fd70d25 assets/pcmc-dev-lib-test/blockstates/test_block1.json
+f577a90116a42828043425515046d8c9593cc148 assets/pcmc-dev-lib-test/blockstates/test_block1_slab.json
+823ea950cd2db252d039fc6cdc9b3483e670fabd assets/pcmc-dev-lib-test/blockstates/test_block1_stairs.json
+a1f30997c9cc662d5945452257a151af314c3f84 assets/pcmc-dev-lib-test/blockstates/test_block1_wall.json
 7abae14b243783dd20252aadb136f1fa5d062e0f assets/pcmc-dev-lib-test/items/custom_block.json
 71b2d100ce13a170b0edce0c0c19c6e5c1d311fc assets/pcmc-dev-lib-test/items/custom_item.json
 ed6184630fddde032c092601e396f56b7d5c694f assets/pcmc-dev-lib-test/items/item1.json
 9b0651e09508d7c664dd77ba1eaa10d11814ff20 assets/pcmc-dev-lib-test/items/test_block1.json
+7f59328338df660f23e15866e236eec76b3155cf assets/pcmc-dev-lib-test/items/test_block1_slab.json
+c28e02c11a533c5156184dccf2b9fcb99cbf6676 assets/pcmc-dev-lib-test/items/test_block1_stairs_item.json
+255020df89b29797df9c6b4d752162d25b687079 assets/pcmc-dev-lib-test/items/test_block1_wall.json
 5937cbaa61cea3752e26f0108c82a09db93491dc assets/pcmc-dev-lib-test/models/block/custom_block.json
 3f81162f4da494e216a8984970e1f6de3fbe41f6 assets/pcmc-dev-lib-test/models/block/test_block1.json
+04be5a17703e190af098df7d2dfde33c04a8f412 assets/pcmc-dev-lib-test/models/block/test_block1_slab.json
+f3bc55a19fa1aa71fc044c84f2360e43eace059d assets/pcmc-dev-lib-test/models/block/test_block1_slab_top.json
+120cfdb41db2a5386289b80bc2cb7bbbb9b92177 assets/pcmc-dev-lib-test/models/block/test_block1_stairs.json
+570a0a4411a038ec6b98c89a9bd2193594253835 assets/pcmc-dev-lib-test/models/block/test_block1_stairs_inner.json
+d8b394f8548e8de6e221096b352eafbf523a4995 assets/pcmc-dev-lib-test/models/block/test_block1_stairs_outer.json
+e9f1df7555f7f23438c2ec62f5df1a338645f3c4 assets/pcmc-dev-lib-test/models/block/test_block1_wall_inventory.json
+c2dfcdb9a832435a32f48b1d6afb631fd45bfcb1 assets/pcmc-dev-lib-test/models/block/test_block1_wall_post.json
+c34b2bc622b7d582b95592d2d0ef6a539be9e0d1 assets/pcmc-dev-lib-test/models/block/test_block1_wall_side.json
+84545c84639061f89b95c4a728356c5b4c845b69 assets/pcmc-dev-lib-test/models/block/test_block1_wall_side_tall.json
 b39fb0e253904ce754588e8970781fe8199d96f5 assets/pcmc-dev-lib-test/models/item/custom_item.json
 6cff37c90954f2b137861bd302ea408c6e50ffe7 assets/pcmc-dev-lib-test/models/item/item1.json

@@ -32,6 +32,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -66,9 +67,13 @@ class ModelGenerationTest {
         return geometry.get(Identifier.parse(id)).getAsJsonObject("textures");
     }
 
-    private void generate(RegistrationContext data) {
+    private JsonObject variants(Block block) {
+        return states.get(block).getAsJsonObject("variants");
+    }
+
+    private void generateWithCallbacks(RegistrationContext data) {
         List<String> order = new ArrayList<>();
-        var generator = new ModelsGenerator(new FabricPackOutput(null, Path.of("."), false), data.models(), List.of(
+        generate(data, List.of(
             context -> context.blocks(blocks -> {
                 assertTrue(states.keySet().containsAll(data.models().blockModels().keySet()));
                 blocks.createTrivialCube(Blocks.SANDSTONE);
@@ -80,12 +85,16 @@ class ModelGenerationTest {
                 order.add("items");
             }).items(items -> order.add("last"))
         ));
+        assertEquals(List.of("blocks", "items", "last"), order);
+    }
+
+    private void generate(RegistrationContext data, List<Consumer<ModelGenerationContext>> callbacks) {
+        var generator = new ModelsGenerator(new FabricPackOutput(null, Path.of("."), false), data.models(), callbacks);
         generator.generateBlockStateModels(new BlockModelGenerators(state -> {
             var json = BlockStateModelDispatcher.CODEC.encodeStart(JsonOps.INSTANCE, state.create()).getOrThrow();
-            assertNull(states.put(state.block(), json.getAsJsonObject().getAsJsonObject("variants")));
+            assertNull(states.put(state.block(), json.getAsJsonObject()), () -> "Duplicate state " + state.block());
         }, itemOutput, this::model));
         generator.generateItemModels(new ItemModelGenerators(itemOutput, this::model));
-        assertEquals(List.of("blocks", "items", "last"), order);
     }
 
     @Test
@@ -99,7 +108,7 @@ class ModelGenerationTest {
         data.addItemModel(Items.GOLD_INGOT, ItemModels.layered("base", "other:item/shine"));
         data.addItemModel(Items.BOOK, ItemModels.layered("cover", "paper", "gilt"));
         data.addItemModel(Items.PAPER, ItemModels.existing(Identifier.parse("custom:item/letter")));
-        generate(data);
+        generateWithCallbacks(data);
         assertEquals("minecraft:item/diamond", textures("item/diamond").get("layer0").getAsString());
         assertEquals("minecraft:item/gem/green", textures("item/emerald").get("layer0").getAsString());
         assertEquals("other:item/rod", textures("item/stick").get("layer0").getAsString());
@@ -126,14 +135,14 @@ class ModelGenerationTest {
         data.addBlockModel(Blocks.OBSIDIAN, Items.PAPER, BlockModels.cubeAll());
         data.addBlockModel(Blocks.DANDELION, Items.DANDELION, BlockModels.cross());
         data.addItemModel(Items.DANDELION, ItemModels.existing(Identifier.parse("pack:item/flower")));
-        generate(data);
+        generateWithCallbacks(data);
         assertEquals("minecraft:block/rock", textures("block/stone").get("all").getAsString());
         assertEquals("minecraft:block/cap", textures("block/basalt").get("end").getAsString());
         assertEquals("minecraft:block/stripe", textures("block/basalt").get("side").getAsString());
-        assertEquals(Set.of("axis=x", "axis=y", "axis=z"), states.get(Blocks.OAK_LOG).keySet());
+        assertEquals(Set.of("axis=x", "axis=y", "axis=z"), variants(Blocks.OAK_LOG).keySet());
         assertEquals("minecraft:block/grass", textures("block/dirt").get("top").getAsString());
         assertEquals("minecraft:block/dirt_side", textures("block/dirt").get("side").getAsString());
-        var lamp = states.get(Blocks.REDSTONE_LAMP);
+        var lamp = variants(Blocks.REDSTONE_LAMP);
         assertEquals("minecraft:block/redstone_lamp", lamp.getAsJsonObject("lit=false").get("model").getAsString());
         assertEquals("minecraft:block/redstone_lamp_on", lamp.getAsJsonObject("lit=true").get("model").getAsString());
         assertEquals("minecraft:block/redstone_lamp_on", textures("block/redstone_lamp_on").get("all").getAsString());
@@ -144,6 +153,89 @@ class ModelGenerationTest {
         assertEquals(Identifier.parse("block/obsidian"), definitions.get(Items.PAPER));
         assertEquals(Identifier.parse("pack:item/flower"), definitions.get(Items.DANDELION));
         assertFalse(geometry.containsKey(Identifier.parse("item/dandelion")));
+    }
+
+    @Test
+    void familyUsesTheBaseSpriteAndModelWithoutGeneratingTheBase() {
+        var data = RegistrationContext.of("family_models");
+        var member = BlockModels.familyMember(Blocks.STONE_BRICKS);
+        data.addBlockModel(Blocks.STONE_BRICK_SLAB, Items.STONE_BRICK_SLAB, member);
+        data.addBlockModel(Blocks.STONE_BRICK_STAIRS, Items.STONE_BRICK_STAIRS, member);
+        data.addBlockModel(Blocks.STONE_BRICK_WALL, Items.STONE_BRICK_WALL, member);
+        generate(data, List.of());
+
+        assertEquals(Set.of(Blocks.STONE_BRICK_SLAB, Blocks.STONE_BRICK_STAIRS, Blocks.STONE_BRICK_WALL), states.keySet());
+        assertEquals(9, geometry.size());
+        assertFalse(geometry.containsKey(Identifier.parse("block/stone_bricks")));
+        geometry.forEach((id, model) -> {
+            var textures = model.getAsJsonObject("textures");
+            assertEquals(id.getPath().contains("_wall") ? Set.of("wall") : Set.of("top", "bottom", "side"), textures.keySet());
+            textures.asMap().values().forEach(sprite -> assertEquals("minecraft:block/stone_bricks", sprite.getAsString()));
+        });
+        var slab = variants(Blocks.STONE_BRICK_SLAB);
+        assertEquals("minecraft:block/stone_brick_slab", slab.getAsJsonObject("type=bottom").get("model").getAsString());
+        assertEquals("minecraft:block/stone_brick_slab_top", slab.getAsJsonObject("type=top").get("model").getAsString());
+        assertEquals("minecraft:block/stone_bricks", slab.getAsJsonObject("type=double").get("model").getAsString());
+        var stairs = variants(Blocks.STONE_BRICK_STAIRS);
+        assertEquals(40, stairs.size());
+        stairs.asMap().forEach((key, variant) -> {
+            String suffix = key.contains("inner") ? "_inner" : key.contains("outer") ? "_outer" : "";
+            assertEquals("minecraft:block/stone_brick_stairs" + suffix, variant.getAsJsonObject().get("model").getAsString());
+        });
+        assertEquals(9, states.get(Blocks.STONE_BRICK_WALL).getAsJsonArray("multipart").size());
+        assertEquals(Map.of(
+            Items.STONE_BRICK_SLAB, Identifier.parse("block/stone_brick_slab"),
+            Items.STONE_BRICK_STAIRS, Identifier.parse("block/stone_brick_stairs"),
+            Items.STONE_BRICK_WALL, Identifier.parse("block/stone_brick_wall_inventory")
+        ), definitions);
+    }
+
+    @Test
+    void familyReadsLaterTextureOverridesAndUsesTheCollectedItemsAndExplicitItemModels() {
+        var data = RegistrationContext.of("family_overrides");
+        var member = BlockModels.familyMember(Blocks.STONE_BRICKS);
+        data.addBlockModel(Blocks.STONE_BRICK_STAIRS, Items.PAPER, member);
+        data.addBlockModel(Blocks.STONE_BRICK_WALL, Items.STONE_BRICK_WALL, member);
+        data.addBlockModel(Blocks.STONE_BRICKS, Items.STONE_BRICKS, BlockModels.cubeAll().texture("pack:block/marble"));
+        var customIcon = Identifier.parse("pack:item/icon");
+        data.addItemModel(Items.STONE_BRICK_WALL, ItemModels.existing(customIcon));
+        generate(data, List.of());
+
+        assertEquals(Set.of(Blocks.STONE_BRICKS, Blocks.STONE_BRICK_STAIRS, Blocks.STONE_BRICK_WALL), states.keySet());
+        assertEquals("pack:block/marble", textures("block/stone_bricks").get("all").getAsString());
+        assertEquals("pack:block/marble", textures("block/stone_brick_stairs_inner").get("side").getAsString());
+        assertEquals("pack:block/marble", textures("block/stone_brick_wall_side_tall").get("wall").getAsString());
+        assertFalse(geometry.containsKey(Identifier.parse("block/stone_brick_wall_inventory")));
+        assertEquals(Map.of(Items.PAPER, Identifier.parse("block/stone_brick_stairs"), Items.STONE_BRICK_WALL, customIcon),
+            definitions);
+    }
+
+    @Test
+    void doubleSlabUsesAnExistingBaseModelWithoutCopyingItsGeometry() {
+        var data = RegistrationContext.of("family_existing_base");
+        var existing = Identifier.parse("pack:block/custom_bricks");
+        data.addBlockModel(Blocks.STONE_BRICKS, Items.STONE_BRICKS, BlockModels.existing(existing));
+        data.addBlockModel(Blocks.STONE_BRICK_SLAB, Items.STONE_BRICK_SLAB, BlockModels.familyMember(Blocks.STONE_BRICKS));
+        generate(data, List.of());
+        assertEquals(Set.of(Identifier.parse("block/stone_brick_slab"), Identifier.parse("block/stone_brick_slab_top")),
+            geometry.keySet());
+        assertEquals(existing.toString(), variants(Blocks.STONE_BRICK_SLAB).getAsJsonObject("type=double").get("model").getAsString());
+        assertEquals("minecraft:block/stone_bricks", textures("block/stone_brick_slab").get("top").getAsString());
+    }
+
+    @Test
+    void familyRejectsInvalidTargetsAndIncompatibleBaseModels() {
+        var data = RegistrationContext.of("family_invalid_models");
+        assertThrows(NullPointerException.class, () -> BlockModels.familyMember(null));
+        assertThrows(IllegalArgumentException.class, () -> data.addBlockModel(Blocks.STONE, Items.STONE,
+            BlockModels.familyMember(Blocks.STONE_BRICKS)));
+        assertThrows(IllegalArgumentException.class, () -> data.addBlockModel(Blocks.STONE_SLAB, Items.STONE_SLAB,
+            BlockModels.familyMember(Blocks.STONE_SLAB)));
+        assertTrue(data.models().blockModels().isEmpty());
+        data.addBlockModel(Blocks.SANDSTONE_SLAB, Items.SANDSTONE_SLAB, BlockModels.familyMember(Blocks.SANDSTONE));
+        data.addBlockModel(Blocks.SANDSTONE, Items.SANDSTONE, BlockModels.cubeBottomTop());
+        var error = assertThrows(IllegalArgumentException.class, () -> generate(data, List.of()));
+        assertTrue(error.getMessage().contains("single texture"));
     }
 
     @Test

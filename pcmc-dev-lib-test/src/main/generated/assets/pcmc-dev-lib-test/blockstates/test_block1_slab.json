@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "pcmc-dev-lib-test:block/test_block1_slab"
+    },
+    "type=double": {
+      "model": "pcmc-dev-lib-test:block/test_block1"
+    },
+    "type=top": {
+      "model": "pcmc-dev-lib-test:block/test_block1_slab_top"
+    }
+  }
+}
